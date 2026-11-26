@@ -91,9 +91,9 @@ rec_nse_aim2023 <- function(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE) {
       call. = FALSE
     )
   }
-  if (any(!is.na(.ocu_jh) & !.ocu_jh %in% c(1:9, 99))) {
+  if (any(!is.na(.ocu_jh) & !.ocu_jh %in% c(1:10, 99))) {
     stop(
-      "Hay c\u00f3digos de '.ocu_jh' fuera del rango 1-9, 99 (AIM).",
+      "Hay c\u00f3digos de '.ocu_jh' fuera del rango 1-10, 99 (AIM).",
       call. = FALSE
     )
   }
