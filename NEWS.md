@@ -1,5 +1,19 @@
 # desuctools 0.2.0.9006
 
+* **Cambio incompatible:** `regiones_y_comunas` queda solo con información administrativa (13
+  variables). Se retiraron `educ_sup_com`, `hacinamiento`, `allegamiento_int`, `carente_ser_bas`,
+  `carente_entorno` y `decil`, que no tenían año ni fuente documentados. Para obtener valores
+  actualizados se usa `comunas_indicadores`; por ejemplo, para el hacinamiento 2024:
+  `subset(comunas_indicadores, indicador == "hacinamiento" & anio == 2024)`, y se une por
+  `comuna18`.
+* Nuevo dataset `comunas_indicadores`: indicadores comunales en formato largo (comuna, año, fuente,
+  indicador), con método, cobertura, n, error estándar e intervalo de confianza:
+  * Casen 2024: estimación directa de los 6 indicadores anteriores. Solo se publica con al menos
+    30 hogares y un CV de 30 % o menos.
+  * SAE del MDSF de pobreza por ingresos y multidimensional, 2022 y 2024.
+  * ENUSC 2023 y 2025: victimización de hogares, estimación directa en zonas urbanas.
+  * Censo 2017 y 2024: proporción de inmigrantes internacionales.
+
 * `rec_nse_aim2023()` (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):
   * Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con
     combinaciones repetidas o con algún NA/99, `merge()` reordenaba las filas y el GSE quedaba

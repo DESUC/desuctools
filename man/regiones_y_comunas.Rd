@@ -5,7 +5,7 @@
 \alias{regiones_y_comunas}
 \title{Datos de regiones y comunas de Chile}
 \format{
-Un data.frame con 346 filas \code{comunas} y 19 variables.
+Un data.frame con 346 filas \code{comunas} y 13 variables.
 }
 \source{
 \url{http://www.ine.cl/}
@@ -15,7 +15,9 @@ regiones_y_comunas
 }
 \description{
 Tabla que contiene nombres y códigos de regiones y comunas de Chile,
-además de algunas segmentación es utilizadas habitualmente.
+además de algunas segmentaciones administrativas utilizadas habitualmente.
+Los indicadores comunales (Casen, ENUSC, Censo) están en
+\link{comunas_indicadores}.
 }
 \details{
 \itemize{
@@ -32,12 +34,11 @@ además de algunas segmentación es utilizadas habitualmente.
 \item \code{comuna_extrema}: 1 si comuna es extrema para INE, 2 si es extrema para DESUC
 \item \code{gran_santiago}: TRUE si comuna pertenece al Gran Santiago
 \item \code{gran_santiago_zonas}: nombre de zonas del Gran Santiago
-\item \code{educ_sup_com}: \\% hogares con algún miembro con educación superior
-\item \code{hacinamiento}: \\% hogares con hacinamiento
-\item \code{allegamiento_int}: \\% hogares con allegamiento interno
-\item \code{carente_ser_bas}: \\% hogares carentes de servicios básicos
-\item \code{carente_entorno}: \\% hogares carentes de características beneficiosas en el entorno
-\item \code{decil}: promedio de decir de ingresos de los hogares
 }
+
+Hasta la versión 0.2.0.9006 la tabla incluía además \code{educ_sup_com},
+\code{hacinamiento}, \code{allegamiento_int}, \code{carente_ser_bas}, \code{carente_entorno} y
+\code{decil}, sin año ni fuente documentados. Sus versiones actualizadas, con
+año, fuente y precisión, están en \link{comunas_indicadores}.
 }
 \keyword{datasets}
