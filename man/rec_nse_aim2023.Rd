@@ -10,9 +10,9 @@ https://aimchile.cl/wp-content/uploads/2025/06/Actualizacion-y-Manual-GSE-AIM-20
 rec_nse_aim2023(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE)
 }
 \arguments{
-\item{.edu_jh}{Integer. Vector de códigos de educación (P1 AIM: 1-5).}
+\item{.edu_jh}{Integer. Vector de códigos de educación del cuestionario (P1 AIM: 1-10, 99 = NS/NR).}
 
-\item{.ocu_jh}{Integer. Vector de códigos de ocupación (P2 AIM: 1-6).}
+\item{.ocu_jh}{Integer. Vector de códigos de ocupación del cuestionario (P2 AIM: 1-10, 99 = NS/NR).}
 
 \item{.tramo_ingreso}{Integer. Vector de tramo de ingreso (1-7, 99 = NS/NR).}
 
@@ -25,13 +25,17 @@ labelled. Vector con la clasificación GSE.
 Clasifica el nivel socioeconómico (GSE) según la
 actualización AIM 2023, usando:
 \itemize{
-\item \code{edu_jh}: educación jefe(a) de hogar (códigos edu_jh: 1-5)
-\item \code{ocu_jh}: ocupación jefe(a) de hogar (códigos ocu_jh: 1-6)
-\item \code{residentes}: numero de personas residentes en el hogar (>=1)
-\item \code{tramo_ingreso}: Tramos de ingreso autónomo per cápita del hogar (1-7, 99 = NS/NR)
+\item \code{.edu_jh}: educación del principal sostenedor del hogar (códigos del cuestionario P1: 1-10, 99 = NS/NR)
+\item \code{.ocu_jh}: ocupación del principal sostenedor del hogar (códigos del cuestionario P2: 1-10, 99 = NS/NR)
+\item \code{.tramo_ingreso}: tramo de ingreso autónomo per cápita equivalente (P4: 1-7, 99 = NS/NR). El
+cuestionario AIM ya pregunta el tramo según el número de personas del hogar (P3), por lo que el
+tramo es directamente el YPCE.
 }
 
-Devuelve un vector de caracteres con el GSE: E, D, C3, C2, C1b, C1a, AB.
+La función recodifica los códigos del cuestionario a los niveles AIM (educación 1-5, ocupación 1-6)
+y asigna el GSE con la matriz de la lámina 14 del manual. Un 99 o un NA en cualquier insumo da NA.
+
+Devuelve el GSE (E, D, C3, C2, C1b, C1a, AB) como vector labelled (1-7) o factor ordenado.
 \subsection{Preguntas:}{
 \subsection{Educación del jefe de hogar}{
 
@@ -64,26 +68,25 @@ Devuelve un vector de caracteres con el GSE: E, D, C3, C2, C1b, C1a, AB.
 \item 6 a 3 Otros grupos no identificados (incluye rentistas, incapacitados, etc.)
 \item 7 a 4 Empleados de oficina públicos y privados
 \item 8 a 5 Técnicos y profesionales de nivel medio (incluye hasta suboficiales FF.AA./Carabineros)
-Alto ejecutivo (gerente general o gerente de area o sector) de empresa privadas o públicas. Director o dueño de
+\item 9 a 6 Alto ejecutivo (gerente general o gerente de area o sector) de empresa privadas o públicas. Director o dueño de
 grandes empresas. Alto directivo del poder ejecutivo, de los cuerpos legislativos y de la administracion publica
 (incluye oficiales de FF.AA./carabineros)
-\item 9 a 6 Profesionales, científicos e intelectuales
+\item 10 a 6 Profesionales, científicos e intelectuales
 }
 }
 
 }
 }
 \examples{
-# personas <- data.frame(
-#   edu_jh        = c(3L, 5L, 2L, 4L),
-#   ocu_jh        = c(1L, 6L, 4L, 3L),
-#   residentes    = c(4L, 5L, 2L, 9L),
-#   tramo_ingreso = c(4L, 7L, 3L, 2L)
-# )
-# personas$gse <- rec_nse_aim2023(
-#   edu_jh        = personas$edu_jh,
-#   ocu_jh        = personas$ocu_jh,
-#   residentes    = personas$residentes,
-#   tramo_ingreso = personas$tramo_ingreso
-# )
+personas <- data.frame(
+  edu_jh        = c(3L, 10L, 2L, 99L),
+  ocu_jh        = c(1L, 9L, 7L, 3L),
+  tramo_ingreso = c(4L, 7L, 3L, 2L)
+)
+personas$gse <- rec_nse_aim2023(
+  personas$edu_jh,
+  personas$ocu_jh,
+  personas$tramo_ingreso
+)
+personas
 }

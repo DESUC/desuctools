@@ -5,12 +5,16 @@
 #' Clasifica el nivel socioeconómico (GSE) según la
 #' actualización AIM 2023, usando:
 #'
-#' - `edu_jh`: educación jefe(a) de hogar (códigos edu_jh: 1-5)
-#' - `ocu_jh`: ocupación jefe(a) de hogar (códigos ocu_jh: 1-6)
-#' - `residentes`: numero de personas residentes en el hogar (>=1)
-#' - `tramo_ingreso`: Tramos de ingreso autónomo per cápita del hogar (1-7, 99 = NS/NR)
+#' - `.edu_jh`: educación del principal sostenedor del hogar (códigos del cuestionario P1: 1-10, 99 = NS/NR)
+#' - `.ocu_jh`: ocupación del principal sostenedor del hogar (códigos del cuestionario P2: 1-10, 99 = NS/NR)
+#' - `.tramo_ingreso`: tramo de ingreso autónomo per cápita equivalente (P4: 1-7, 99 = NS/NR). El
+#'   cuestionario AIM ya pregunta el tramo según el número de personas del hogar (P3), por lo que el
+#'   tramo es directamente el YPCE.
 #'
-#' Devuelve un vector de caracteres con el GSE: E, D, C3, C2, C1b, C1a, AB.
+#' La función recodifica los códigos del cuestionario a los niveles AIM (educación 1-5, ocupación 1-6)
+#' y asigna el GSE con la matriz de la lámina 14 del manual. Un 99 o un NA en cualquier insumo da NA.
+#'
+#' Devuelve el GSE (E, D, C3, C2, C1b, C1a, AB) como vector labelled (1-7) o factor ordenado.
 #'
 #' ## Preguntas:
 #'
@@ -43,33 +47,32 @@
 #' - 6 a 3 Otros grupos no identificados (incluye rentistas, incapacitados, etc.)
 #' - 7 a 4 Empleados de oficina públicos y privados
 #' - 8 a 5 Técnicos y profesionales de nivel medio (incluye hasta suboficiales FF.AA./Carabineros)
-#'    Alto ejecutivo (gerente general o gerente de area o sector) de empresa privadas o públicas. Director o dueño de
+#' - 9 a 6 Alto ejecutivo (gerente general o gerente de area o sector) de empresa privadas o públicas. Director o dueño de
 #'    grandes empresas. Alto directivo del poder ejecutivo, de los cuerpos legislativos y de la administracion publica
 #'    (incluye oficiales de FF.AA./carabineros)
-#' - 9 a 6 Profesionales, científicos e intelectuales
+#' - 10 a 6 Profesionales, científicos e intelectuales
 #'
 #' @source https://aimchile.cl/wp-content/uploads/2025/06/Actualizacion-y-Manual-GSE-AIM-2023.pdf
 #'
-#' @param .edu_jh Integer. Vector de códigos de educación (P1 AIM: 1-5).
-#' @param .ocu_jh Integer. Vector de códigos de ocupación (P2 AIM: 1-6).
+#' @param .edu_jh Integer. Vector de códigos de educación del cuestionario (P1 AIM: 1-10, 99 = NS/NR).
+#' @param .ocu_jh Integer. Vector de códigos de ocupación del cuestionario (P2 AIM: 1-10, 99 = NS/NR).
 #' @param .tramo_ingreso Integer. Vector de tramo de ingreso (1-7, 99 = NS/NR).
 #' @param factor logical. Si es `TRUE`, retorna factor ordenado; si es `FALSE`, retorna labelled.
 #'
 #' @return labelled. Vector con la clasificación GSE.
 #'
 #' @examples
-#' # personas <- data.frame(
-#' #   edu_jh        = c(3L, 5L, 2L, 4L),
-#' #   ocu_jh        = c(1L, 6L, 4L, 3L),
-#' #   residentes    = c(4L, 5L, 2L, 9L),
-#' #   tramo_ingreso = c(4L, 7L, 3L, 2L)
-#' # )
-#' # personas$gse <- rec_nse_aim2023(
-#' #   edu_jh        = personas$edu_jh,
-#' #   ocu_jh        = personas$ocu_jh,
-#' #   residentes    = personas$residentes,
-#' #   tramo_ingreso = personas$tramo_ingreso
-#' # )
+#' personas <- data.frame(
+#'   edu_jh        = c(3L, 10L, 2L, 99L),
+#'   ocu_jh        = c(1L, 9L, 7L, 3L),
+#'   tramo_ingreso = c(4L, 7L, 3L, 2L)
+#' )
+#' personas$gse <- rec_nse_aim2023(
+#'   personas$edu_jh,
+#'   personas$ocu_jh,
+#'   personas$tramo_ingreso
+#' )
+#' personas
 #' @export
 rec_nse_aim2023 <- function(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE) {
   ## --------------------------------------------------------------
@@ -150,7 +153,7 @@ rec_nse_aim2023 <- function(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE) {
     ),
     YPCE2 = c(
       "E","E","D","D","D","D","D","D","D","D","D","D","D","D","D","D","D","D",
-      "D","D","D","D","D","C3","C3","C3","C3","C3","C3","C3"
+      "D","D","D","D","C3","C3","C3","C3","C3","C3","C3","C3"
     ),
     YPCE3 = c(
       "D","D","D","D","D","D","D","D","D","C3","C3","C3","C3","C3","C3","C3","C3","C3",
@@ -170,7 +173,7 @@ rec_nse_aim2023 <- function(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE) {
     ),
     YPCE7 = c(
       "C2","C2","C2","C2","C2","C2","C2","C2","C2","C1b","C1b","C1b","C1b","C1b","C1b","C1b","C1b","C1b",
-      "C1b","C1b","C1a","C1b","C1b","C1b","C1a","C1a","C1a","C1a","C1a","AB"
+      "C1b","C1b","C1b","C1b","C1b","C1b","C1a","C1a","C1a","C1a","C1a","AB"
     ),
     stringsAsFactors = FALSE
   )
@@ -192,31 +195,24 @@ rec_nse_aim2023 <- function(.edu_jh, .ocu_jh, .tramo_ingreso, factor = FALSE) {
   tabla_gse$id <- NULL
 
   ## --------------------------------------------------------------
-  ## 4. Construir data.frame de entrada + merges
+  ## 4. Asignar el GSE a cada fila
   ## --------------------------------------------------------------
-  df <- data.frame(
-    id = seq_len(n),
-    edu_psh = as.integer(edu_jh_rec),
-    ocu_psh = as.integer(ocu_jh_rec),
-    ypce = as.integer(tramo_clean),
-    stringsAsFactors = FALSE
+  # Lookup por clave compuesta con match(): conserva el orden de entrada
+  # (merge() reordenaba las filas repetidas y mandaba al final las sin match).
+  clave_tabla <- paste(tabla_gse$edu_psh, tabla_gse$ocu_psh, tabla_gse$ypce)
+  clave_df <- paste(
+    as.integer(edu_jh_rec),
+    as.integer(ocu_jh_rec),
+    as.integer(tramo_clean)
   )
-
-  # 1) Merge con tabla_gse para obtener gse
-  df <- merge(
-    df,
-    tabla_gse,
-    by = c("edu_psh", "ocu_psh", "ypce"),
-    all.x = TRUE,
-    sort = FALSE
-  )
+  gse_chr <- tabla_gse$gse[match(clave_df, clave_tabla)]
 
   ## -------------------------------
   ##  CONVERSIÓN SEGÚN factor =
   ## -------------------------------
   niveles <- c("E", "D", "C3", "C2", "C1b", "C1a", "AB")
 
-  gse <- factor(df$gse, levels = niveles, ordered = TRUE)
+  gse <- factor(gse_chr, levels = niveles, ordered = TRUE)
 
   if (isTRUE(factor)) {
     # Devolver como factor ordenado
