@@ -1,5 +1,19 @@
 # desuctools 0.2.0.9006
 
+* `rec_nse_aim2023()` (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):
+  * Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con
+    combinaciones repetidas o con algún NA/99, `merge()` reordenaba las filas y el GSE quedaba
+    asignado a otras personas sin aviso.
+  * La matriz coincide con la lámina 14 del manual AIM 2023. Cambian dos celdas: Técnica o
+    universitaria incompleta × Empleados de oficina en YPCE7 pasa de C1a a C1b, y Universitaria
+    completa × Oficiales, operarios y artesanos en YPCE2 pasa de D a C3.
+  * `.ocu_jh` acepta los 10 códigos del cuestionario (antes 1-9). La documentación describe los
+    códigos crudos del cuestionario y ya no menciona un argumento `residentes`.
+* `DESCRIPTION`: se requiere R >= 4.4.0 (CVE-2024-27322) y se declaran las versiones mínimas
+  que el código usa: httr2 >= 1.1.0, purrr >= 1.0.0, rlang >= 1.1.0 y tidyr >= 1.3.0.
+* Tests: caracterización de los 48 exports y tests independientes del locale y de las
+  credenciales del entorno.
+
 * Se hacen explícitos los estados de las funciones que consultan APIs externas:
   * `alch_get_survey_responses()` y `alch_get_survey_contacts()` comparten una única
     implementación interna de validación y paginación (`alch_get_paginado()`). Con
