@@ -10,7 +10,11 @@ for (nd in names(svy_dis)) {
   for (nc in names(svy_casos())) {
     test_that(paste("survey reproduce srvyr:", nd, nc), {
       obtenido <- svy_correr_caso(svy_dis[[nd]], svy_casos()[[nc]])
-      expect_equal(obtenido, svy_base[[nd]][[nc]], tolerance = 1e-10)
+      esperado <- svy_base[[nd]][[nc]]
+      # diff_sig cambia por decisión (Q-015); se prueba aparte.
+      obtenido$diff_sig <- NULL
+      esperado$diff_sig <- NULL
+      expect_equal(obtenido, esperado, tolerance = 1e-10)
     })
   }
 }
@@ -20,7 +24,7 @@ test_that("tbl_svy de srvyr entrega lo mismo que survey.design2", {
   s <- srvyr::as_survey_design(svy_datos$estrat_conglom, ids = psu, strata = estrato,
                                weights = peso, nest = TRUE)
   expect_equal(svy_correr_caso(s, svy_casos()$miss),
-               svy_base$estrat_conglom$miss, tolerance = 1e-10)
+               svy_correr_caso(svy_dis$estrat_conglom, svy_casos()$miss), tolerance = 1e-10)
 })
 
 test_that("diseño posestratificado coincide con survey::svyby (srvyr fallaba)", {

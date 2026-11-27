@@ -32,27 +32,36 @@ svy_diseno <- survey::svydesign(ids = ~1, weights = ~w, data = svy_datos)
 
 # tabla_vars_segmentos (data.frame) ---------------------------------------
 
-test_that("RULE-001: un peso NA deja la celda completa en casos = 0 y prop = 0", {
-  # defecto conocido: RULE-001 (cambia en Fase 3)
+test_that("RULE-001: un peso NA excluye solo ese caso y avisa cuántos se excluyeron", {
+  # Cambio aprobado (Fase 3, Q-001). Antes: la celda completa quedaba en 0.
   df <- data.frame(p = c("a", "a", "b"), s = c("x", "x", "x"), w = c(1, NA, 1))
 
-  tab <- tabla_vars_segmentos(df, p, s, .wt = w)
+  expect_warning(
+    tab <- tabla_vars_segmentos(df, p, s, .wt = w),
+    "Se excluyeron 1 casos con ponderador NA."
+  )
 
   expect_s3_class(tab, "tbl_df")
   expect_identical(as.character(tab$pregunta_cat), c("a", "b"))
-  expect_identical(tab$casos, c(0, 1))
-  expect_identical(tab$prop, c(0, 1))
+  expect_identical(tab$casos, c(1, 1))
+  expect_identical(tab$prop, c(0.5, 0.5))
 })
 
-test_that("RULE-001: las filas con segmento NA desaparecen de la tabla", {
-  # defecto conocido: RULE-001 (cambia en Fase 3)
+test_that("RULE-001: el segmento NA es una categoría más", {
+  # Cambio aprobado (Fase 3, Q-001). Antes: las filas con segmento NA desaparecían.
   df <- data.frame(p = c("a", "b", "b"), s = c("x", NA, "x"))
 
   tab <- tabla_vars_segmentos(df, p, s)
 
-  expect_identical(as.character(tab$segmento_cat), c("x", "x"))
-  expect_identical(tab$casos, c(1, 1))
-  expect_identical(tab$prop, c(0.5, 0.5))
+  expect_identical(as.character(tab$segmento_cat), c("x", "x", NA, NA))
+  expect_identical(tab$casos, c(1, 1, 0, 1))
+  expect_identical(tab$prop, c(0.5, 0.5, 0, 1))
+
+  tab_tot <- tabla_vars_segmentos(df, p, s, total = TRUE)
+  expect_identical(as.character(tab_tot$segmento_cat), c("x", "x", NA, NA, "Total", "Total"))
+  expect_identical(levels(tab_tot$segmento_cat), c("x", NA, "Total"))
+  expect_identical(tab_tot$casos, c(1, 1, 0, 1, 1, 2))
+  expect_equal(tab_tot$prop, c(0.5, 0.5, 0, 1, 1 / 3, 2 / 3))
 })
 
 test_that("RULE-002: un segmento sin casos da prop = 0 (no NaN)", {
@@ -114,16 +123,25 @@ test_that("RULE-006: media ponderada de numérica con miss = 99 y Total", {
   expect_identical(tab$mean, c(6, NA, 6))
 })
 
-test_that("RULE-007: numérica con una sola etiqueta NS se tabula como categórica", {
-  # defecto conocido: RULE-007 (cambia en Fase 3)
+test_that("RULE-007: numérica con etiquetas solo para códigos de miss se promedia", {
+  # Cambio aprobado (Fase 3, Q-007). Antes: una fila por cada edad.
   df <- data.frame(edad = haven::labelled(c(30, 45, 60, 99), c(NS = 99)))
 
   tab <- tabla_vars_segmentos(df, edad, miss = 99)
 
-  expect_false("mean" %in% names(tab))
-  expect_identical(as.character(tab$pregunta_cat), c("30", "45", "60", "NS"))
-  expect_equal(tab$prop, rep(0.25, 4))
-  expect_equal(tab$prop_val, c(1 / 3, 1 / 3, 1 / 3, NA))
+  expect_identical(tab$pregunta_cat, "mean")
+  expect_equal(tab$casos_val, 3)
+  expect_equal(tab$mean, 45)
+
+  # Sin miss sigue siendo categórica.
+  tab_cat <- tabla_vars_segmentos(df, edad)
+  expect_identical(as.character(tab_cat$pregunta_cat), c("30", "45", "60", "NS"))
+
+  # Con diseño complejo, lo mismo.
+  dis <- survey::svydesign(ids = ~1, weights = ~w, data = cbind(df, w = c(1, 1, 2, 1)))
+  tab_svy <- svy_tabla_vars_segmentos(dis, edad, miss = 99)
+  expect_identical(tab_svy$pregunta_cat, "mean")
+  expect_equal(tab_svy$mean, (30 + 45 + 2 * 60) / 4)
 })
 
 test_that("RULE-007: labelled sin etiquetas se promedia", {
@@ -159,15 +177,15 @@ test_that("RULE-001 RULE-003 RULE-005 RULE-006: snapshot de tabla_vars_segmentos
 
 # tabla_categorias --------------------------------------------------------
 
-test_that("RULE-004: tabla_categorias no excluye el código miss en labelled", {
-  # defecto conocido: RULE-004 (cambia en Fase 3)
+test_that("RULE-004: tabla_categorias excluye el código miss en labelled", {
+  # Cambio aprobado (Fase 3, Q-004). Antes: prop_val igual a prop.
   df <- data.frame(v = haven::labelled(c(1, 1, 9), c(Si = 1, NS = 9)))
 
   tab <- tabla_categorias(df, v, miss = 9)
 
   expect_identical(as.character(tab$pregunta_cat), c("Si", "NS"))
   expect_equal(tab$prop, c(2 / 3, 1 / 3))
-  expect_equal(tab$prop_val, c(2 / 3, 1 / 3))
+  expect_equal(tab$prop_val, c(1, NA))
 })
 
 test_that("RULE-004: tabla_categorias sí excluye miss dado como etiqueta", {
@@ -201,14 +219,17 @@ test_that("RULE-001 RULE-008: tabla_categorias con pesos, NA explícito y varias
   expect_equal(tab$prop, c(0.5, 0.2, 0.3, 0.3, 0.7, 0))
 })
 
-test_that("RULE-001: tabla_categorias con un peso NA deja la celda en 0", {
-  # defecto conocido: RULE-001 (cambia en Fase 3)
+test_that("RULE-001: tabla_categorias excluye el caso con peso NA y avisa", {
+  # Cambio aprobado (Fase 3, Q-001). Antes: la celda quedaba en 0.
   df <- data.frame(a = c("x", "x", "y"), w = c(1, NA, 1))
 
-  tab <- tabla_categorias(df, a, .wt = w)
+  expect_warning(
+    tab <- tabla_categorias(df, a, .wt = w),
+    "Se excluyeron 1 casos con ponderador NA."
+  )
 
-  expect_equal(tab$casos, c(0, 1))
-  expect_equal(tab$prop, c(0, 1))
+  expect_equal(tab$casos, c(1, 1))
+  expect_equal(tab$prop, c(0.5, 0.5))
 })
 
 # Diseño complejo ---------------------------------------------------------
@@ -278,6 +299,7 @@ test_that("RULE-012: celdas vacías conservan fila con casos 0, prop 0 e IC NaN"
   expect_identical(tab$prop[vacia], c(0, 0))
   expect_true(all(is.nan(tab$prop_low[vacia])))
   expect_true(all(is.nan(tab$prop_upp[vacia])))
+  # Q-015: contra la primera categoría del segmento; las vacías quedan NA.
   expect_identical(tab$diff_sig, c(FALSE, FALSE, NA, FALSE, NA, FALSE))
 })
 
@@ -305,8 +327,8 @@ test_that("RULE-012: vartype = 'se' omite el IC y la columna diff_sig", {
 
 # svy_diff_sig ------------------------------------------------------------
 
-test_that("RULE-015: svy_diff_sig marca TRUE si el IC no se traslapa con alguna otra categoría", {
-  # defecto conocido: RULE-015 (cambia en Fase 3)
+test_that("RULE-015: svy_diff_sig compara cada fila contra la primera", {
+  # Cambio aprobado (Fase 3, Q-015). Antes: TRUE si no se traslapaba con alguna otra.
   d <- data.frame(
     cat = c("a", "b", "c"),
     prop_low = c(0.30, 0.20, 0.05),
@@ -317,42 +339,64 @@ test_that("RULE-015: svy_diff_sig marca TRUE si el IC no se traslapa con alguna 
   out <- svy_diff_sig(d)
 
   expect_identical(names(out), c(names(d), "diff_sig"))
-  expect_identical(out$diff_sig, c(TRUE, TRUE, TRUE))
+  expect_identical(out$diff_sig, c(FALSE, FALSE, TRUE))
 })
 
-test_that("RULE-015: svy_diff_sig excluye filas con casos = 0 (NA); sin columna casos da FALSE", {
-  # defecto conocido: RULE-015 (cambia en Fase 3)
+test_that("RULE-015: svy_diff_sig excluye categorías missing y usa la primera válida como referencia", {
+  d <- data.frame(
+    pregunta_cat = factor(c("NS", "a", "b", NA), levels = c("NS", "a", "b", NA), exclude = NULL),
+    prop_low = c(0.01, 0.30, 0.05, 0.40),
+    prop_upp = c(0.05, 0.50, 0.15, 0.60),
+    casos = c(5, 10, 10, 3)
+  )
+
+  expect_identical(svy_diff_sig(d, miss = "NS")$diff_sig, c(NA, FALSE, TRUE, NA))
+})
+
+test_that("RULE-015: svy_diff_sig deja NA las filas con casos = 0", {
   d0 <- data.frame(
     prop_low = c(0.30, 0.35, 0.05),
     prop_upp = c(0.50, 0.45, 0.15),
     casos = c(10, 0, 10)
   )
-  expect_identical(svy_diff_sig(d0)$diff_sig, c(TRUE, NA, TRUE))
+  expect_identical(svy_diff_sig(d0)$diff_sig, c(FALSE, NA, TRUE))
 
   d_sin_casos <- data.frame(prop_low = c(0.30, 0.35), prop_upp = c(0.50, 0.45))
   expect_identical(svy_diff_sig(d_sin_casos)$diff_sig, c(FALSE, FALSE))
 })
 
 test_that("RULE-015: svy_diff_sig con IC que solo se tocan en un extremo da FALSE", {
-  # defecto conocido: RULE-015 (cambia en Fase 3)
   # Comparación estricta (<, >): low = upp del otro no cuenta como no traslape.
   d <- data.frame(prop_low = c(0.5, 0.25), prop_upp = c(0.75, 0.5), casos = c(5, 5))
 
   expect_identical(svy_diff_sig(d)$diff_sig, c(FALSE, FALSE))
 })
 
-test_that("RULE-015: svy_diff_sig sin columna casos compara solo contra la primera fila", {
-  # defecto conocido: RULE-015 (cambia en Fase 3)
-  # Sin `casos`, val_count = 1 e ifelse(1 == 0, NA, x) devuelve un solo valor:
-  # val_low y val_upp quedan con el IC de la primera fila y diff_sig sale
-  # FALSE en todas las filas aunque los IC no se traslapen.
+test_that("RULE-015: svy_diff_sig sin columna casos compara todas las filas", {
+  # Antes: sin `casos` todas las filas quedaban en FALSE (defecto corregido).
   d <- data.frame(prop_low = c(0.30, 0.05), prop_upp = c(0.50, 0.15))
 
-  expect_identical(svy_diff_sig(d)$diff_sig, c(FALSE, FALSE))
+  expect_identical(svy_diff_sig(d)$diff_sig, c(FALSE, TRUE))
   expect_identical(
     svy_diff_sig(cbind(d, casos = c(1, 1)))$diff_sig,
-    c(TRUE, TRUE)
+    c(FALSE, TRUE)
   )
+})
+
+test_that("RULE-015: en medias, cada segmento se compara contra el primero", {
+  dis <- survey::svydesign(
+    ids = ~1, weights = ~w,
+    data = data.frame(
+      y = c(1, 2, 1, 2, 10, 11, 10, 11, 1.5, 1.5, NA, NA),
+      g = factor(rep(c("a", "b", "c"), each = 4), levels = c("a", "b", "c", "d")),
+      w = 1
+    )
+  )
+
+  tab <- svy_tabla_vars_segmentos(dis, y, g)
+
+  # d: sin casos; c: sin casos válidos de y hasta 2 de 4.
+  expect_identical(tab$diff_sig, c(FALSE, TRUE, FALSE, NA))
 })
 
 test_that("RULE-015: svy_diff_sig exige exactamente columnas _low y _upp", {

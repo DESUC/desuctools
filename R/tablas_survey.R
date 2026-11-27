@@ -51,7 +51,10 @@ svy_tabla_var_segmento <- function(.df,
 
   v_pregunta <- .df[["variables"]][[.var]]
 
-  if (desuc_is_categorical_var(v_pregunta)) {
+  # Códigos y etiquetas de `miss` (p. ej. 9 y "NS/NR").
+  miss_todos <- c(miss, desuc_miss_etiquetas(v_pregunta, miss))
+
+  if (desuc_is_categorical_var(v_pregunta, miss = miss)) {
     v_fct <- forcats::as_factor(v_pregunta)
 
     if (anyNA(v_fct)) {
@@ -83,12 +86,9 @@ svy_tabla_var_segmento <- function(.df,
     if (!is.null(miss)) {
       # Para variables labelled, los códigos de `miss` (p.ej. 9) deben
       # reconocerse también por su etiqueta una vez convertidos a factor.
-      labels <- attr(v_pregunta, "labels", exact = TRUE)
-      miss_lab <- if (is.null(labels)) NULL else names(labels)[labels %in% miss]
-
       # El denominador de casos válidos se obtiene de los totales ya
       # calculados, sin una segunda agregación sobre el diseño.
-      es_miss <- desuc_is_missing_category(tab[[.var]], miss = c(miss, miss_lab))
+      es_miss <- desuc_is_missing_category(tab[[.var]], miss = miss_todos)
 
       tab$casos_val <- stats::ave(
         replace(tab$casos, es_miss, 0),
@@ -102,10 +102,11 @@ svy_tabla_var_segmento <- function(.df,
       )
     }
   } else {
-    es_valido <- !is.na(v_pregunta) & !(v_pregunta %in% miss)
+    v_num <- desuc_como_numero(v_pregunta)
+    es_valido <- !is.na(v_num) & !(v_num %in% miss)
 
     .df[["variables"]][[".desuc_is_valid"]] <- es_valido
-    .df[["variables"]][[".desuc_val"]] <- ifelse(es_valido, v_pregunta, NA_real_)
+    .df[["variables"]][[".desuc_val"]] <- ifelse(es_valido, v_num, NA_real_)
 
     if (inherits(.df, "survey.design2")) {
       tab <- desuc_svy_tab_media(.df, seg_col, vartype, level)
@@ -133,7 +134,8 @@ svy_tabla_var_segmento <- function(.df,
   tab$pregunta_var <- .var
   tab$pregunta_lab <- attr(v_pregunta, "label", exact = TRUE) %||% "-"
 
-  if (desuc_is_categorical_var(v_pregunta)) {
+  es_categorica <- desuc_is_categorical_var(v_pregunta, miss = miss)
+  if (es_categorica) {
     names(tab)[names(tab) == .var] <- "pregunta_cat"
   }
 
@@ -142,10 +144,16 @@ svy_tabla_var_segmento <- function(.df,
   names(tab)[names(tab) == seg_col] <- "segmento_cat"
 
   if (sum(stringr::str_detect(names(tab), "_upp$|_low$")) == 2) {
-    tab <- tab |>
-      tidyr::nest(.by = "segmento_cat") |>
-      dplyr::mutate(data = purrr::map(data, svy_diff_sig)) |>
-      tidyr::unnest(data)
+    if (es_categorica) {
+      # RULE-015: dentro de cada segmento, contra la primera categoría válida.
+      tab <- tab |>
+        tidyr::nest(.by = "segmento_cat") |>
+        dplyr::mutate(data = purrr::map(data, \(x) svy_diff_sig(x, miss = miss_todos))) |>
+        tidyr::unnest(data)
+    } else {
+      # RULE-015: en medias (una fila por segmento), contra el primer segmento.
+      tab <- svy_diff_sig(tab)
+    }
   }
 
   # Orden de variables de salida
@@ -283,18 +291,28 @@ tabla_vars_segmentos.survey.design2 <- function(
 #'
 #' @description
 #' Determina diferencias significativas según intervalos de confianza calculados con
-#' `survey`.
+#' `survey`. Cada fila se compara contra la fila de referencia: la primera fila
+#' válida (con casos, intervalo definido y que no es una categoría missing).
+#' `diff_sig` es `TRUE` si los intervalos no se traslapan, `FALSE` si se traslapan
+#' (o si es la referencia) y `NA` en filas sin casos, sin intervalo o missing.
+#'
+#' En `svy_tabla_vars_segmentos()`, las categorías se comparan dentro de cada
+#' segmento contra la primera categoría; las medias se comparan contra el primer
+#' segmento.
 #'
 #' @name svy_diff_sig
 #'
-#' @param .df data.frame con variables `\\*_upp` y `\\*_low`
+#' @param .df data.frame con variables `\\*_upp` y `\\*_low`. Si tiene `casos`, las
+#'   filas con 0 casos quedan en `NA`; si tiene `pregunta_cat`, las categorías missing
+#'   (`NA` y las de `miss`) quedan en `NA`.
+#' @param miss chr vector. Categorías de `pregunta_cat` excluidas de la comparación.
 #'
 #' @importFrom stringr str_detect str_which
 #'
 #' @return data.frame
 #'
 #' @export
-svy_diff_sig <- function(.df){
+svy_diff_sig <- function(.df, miss = NULL){
 
   var_name <- colnames(.df)
 
@@ -305,19 +323,35 @@ svy_diff_sig <- function(.df){
   var_low <- var_name[stringr::str_which(var_name, '_low$')]
   var_upp <- var_name[stringr::str_which(var_name, '_upp$')]
 
-  # 1 si no hay columna "casos".
-  val_count <- .df[['casos']] %||% 1
+  n <- nrow(.df)
+  val_low <- .df[[var_low]]
+  val_upp <- .df[[var_upp]]
 
-  # Eliminar del cálculo de diferencias niveles en los que no hayan respuestas.
-  val_low   <- ifelse(val_count == 0, NA, .df[[var_low]])
-  val_upp   <- ifelse(val_count == 0, NA, .df[[var_upp]])
+  # Casos de cada fila; en medias cuentan los casos válidos.
+  val_count <- .df[["casos"]] %||% rep(1, n)
+  es_media <- !is.null(.df[["pregunta_cat"]]) &&
+    all(as.character(.df[["pregunta_cat"]]) %in% "mean")
+  if (es_media && !is.null(.df[["casos_val"]])) {
+    val_count <- .df[["casos_val"]]
+  }
 
-  suppressWarnings(
-    # Aparece warnings por grupos en donde no hay valores válidos.
-    .df$diff_sig <-
-      min(val_upp, na.rm = TRUE) < val_low |
-      max(val_low, na.rm = TRUE) > val_upp
-  )
+  es_miss <- if (is.null(.df[["pregunta_cat"]]) || es_media) {
+    rep(FALSE, n)
+  } else {
+    desuc_is_missing_category(.df[["pregunta_cat"]], miss = miss)
+  }
+
+  valido <- !es_miss & !is.na(val_count) & val_count > 0 &
+    !is.na(val_low) & !is.na(val_upp)
+
+  diff_sig <- rep(NA, n)
+  ref <- which(valido)[1]
+  if (!is.na(ref)) {
+    diff_sig[valido] <- val_low[valido] > val_upp[ref] | val_upp[valido] < val_low[ref]
+    diff_sig[ref] <- FALSE
+  }
+
+  .df$diff_sig <- diff_sig
 
   .df
 }

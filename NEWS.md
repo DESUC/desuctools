@@ -23,6 +23,20 @@
     antes fallaban con "incorrect number of dimensions".
   * `srvyr` pasa de Imports a Suggests. Solo se usa con diseños de `srvyr` que no son
     `survey.design2` (por ejemplo, pesos replicados).
+* Cambios de comportamiento en las tablas (corrección de bugs; los resultados pueden cambiar
+  en bases ya procesadas):
+  * `tabla_vars_segmentos()` y `tabla_categorias()` sin diseño complejo: un caso con ponderador
+    NA se excluye y se avisa cuántos casos se excluyeron. Antes, la celda completa quedaba en 0.
+  * `tabla_vars_segmentos()` sin diseño complejo: las filas con segmento NA forman la categoría
+    NA del segmento (y cuentan en el total). Antes desaparecían sin aviso.
+  * `tabla_categorias(miss = 9)` excluye la categoría etiquetada con el código 9 de `prop_val`,
+    como las demás funciones. Antes solo funcionaba con la etiqueta (`miss = "NS"`).
+  * Una variable labelled cuyas etiquetas son todas códigos de `miss` (por ejemplo, edad con
+    `NS = 99`) se trata como numérica: se calcula la media sin esos códigos.
+  * `svy_diff_sig()` compara cada categoría contra la primera categoría válida del segmento;
+    las categorías de `miss` y NA quedan en NA. En medias, cada segmento se compara contra el
+    primero. Antes, una categoría era significativa si no se traslapaba con alguna otra.
+    Nuevo argumento `miss`.
 * `rec_nse_aim2023()` (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):
   * Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con
     combinaciones repetidas o con algún NA/99, `merge()` reordenaba las filas y el GSE quedaba
