@@ -16,6 +16,7 @@
 #' @param miss chr vector. Categorías a excluir en el denominador de `prop_val` y `mean`.
 #' @param vartype chr vector. Tipo de error para estimaciones (`ci`, `se`, etc.).
 #' @param level double. Nivel de significancia para intervalos de confianza
+#' @param casos_se logical. Si es `FALSE`, omite `casos_se` y `casos_val_se` (más rápido).
 #'
 #' @importFrom rlang %||% .data
 #'
@@ -26,7 +27,8 @@ svy_tabla_var_segmento <- function(.df,
                                    .segmento = NULL,
                                    miss = NULL,
                                    vartype = c('ci', 'se'),
-                                   level = 0.95){
+                                   level = 0.95,
+                                   casos_se = TRUE){
 
   if (!.var %in% names(.df[["variables"]])) {
     stop("La variable '", .var, "' no existe en los datos.")
@@ -64,7 +66,7 @@ svy_tabla_var_segmento <- function(.df,
     .df[["variables"]][[.var]] <- v_fct
 
     if (inherits(.df, "survey.design2")) {
-      tab <- desuc_svy_tab_categorica(.df, seg_col, .var, vartype, level)
+      tab <- desuc_svy_tab_categorica(.df, seg_col, .var, vartype, level, casos_se = casos_se)
     } else {
       # Otros diseños de srvyr (p. ej. pesos replicados): ruta srvyr.
       desuc_requiere_srvyr()
@@ -109,7 +111,7 @@ svy_tabla_var_segmento <- function(.df,
     .df[["variables"]][[".desuc_val"]] <- ifelse(es_valido, v_num, NA_real_)
 
     if (inherits(.df, "survey.design2")) {
-      tab <- desuc_svy_tab_media(.df, seg_col, vartype, level)
+      tab <- desuc_svy_tab_media(.df, seg_col, vartype, level, casos_se = casos_se)
     } else {
       desuc_requiere_srvyr()
       tab <- .df |>
@@ -129,6 +131,11 @@ svy_tabla_var_segmento <- function(.df,
     }
 
     tab$pregunta_cat <- "mean"
+  }
+
+  if (!casos_se) {
+    tab$casos_se <- NULL
+    tab$casos_val_se <- NULL
   }
 
   tab$pregunta_var <- .var
@@ -187,6 +194,9 @@ svy_tabla_var_segmento <- function(.df,
 #' @param miss chr vector. Categorías a excluir en el denominador de `prop_val` y `mean`.
 #' @param vartype chr vector. Tipo de error para estimaciones (`ci`, `se`, etc.).
 #' @param level double. Nivel de confianza para intervalos.
+#' @param casos_se logical. Si es `FALSE`, omite las columnas `casos_se` y
+#'   `casos_val_se` y no calcula esos errores estándar, lo que acelera el cálculo.
+#'   Por defecto `TRUE`.
 #'
 #' @importFrom rlang enquo
 #' @importFrom tidyselect eval_select
@@ -199,7 +209,8 @@ svy_tabla_vars_segmentos <- function(.df,
                                      .segmentos = NULL,
                                      miss = NULL,
                                      vartype = c('ci', 'se'),
-                                     level = 0.95) {
+                                     level = 0.95,
+                                     casos_se = TRUE) {
 
   if (!inherits(.df, c('tbl_svy', 'survey.design2'))) {
     stop("Se necesita un data.frame con diseno complejo (`tbl_svy` o `survey.design2`).")
@@ -211,12 +222,15 @@ svy_tabla_vars_segmentos <- function(.df,
     .segmentos = {{ .segmentos }},
     miss = miss,
     vartype = vartype,
-    level = level
+    level = level,
+    casos_se = casos_se
   )
 }
 
 #' @export
 #' @rdname tabla_vars_segmentos
+#' @param casos_se logical. Con diseño complejo, si es `FALSE` omite `casos_se` y
+#'   `casos_val_se`.
 #' @param vartype chr vector. Tipo de error para estimaciones de encuesta.
 #' @param level double. Nivel de confianza para intervalos.
 tabla_vars_segmentos.tbl_svy <- function(
@@ -226,6 +240,7 @@ tabla_vars_segmentos.tbl_svy <- function(
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
   ...
 ) {
   vars <- desuc_eval_select_names(
@@ -252,7 +267,8 @@ tabla_vars_segmentos.tbl_svy <- function(
             .segmento = y_s,
             miss = miss,
             vartype = vartype,
-            level = level
+            level = level,
+            casos_se = casos_se
           )
         }
       )
@@ -274,6 +290,7 @@ tabla_vars_segmentos.survey.design2 <- function(
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
   ...
 ) {
   tabla_vars_segmentos.tbl_svy(
@@ -282,7 +299,8 @@ tabla_vars_segmentos.survey.design2 <- function(
     .segmentos = {{ .segmentos }},
     miss = miss,
     vartype = vartype,
-    level = level
+    level = level,
+    casos_se = casos_se
   )
 }
 

@@ -23,6 +23,10 @@
     antes fallaban con "incorrect number of dimensions".
   * `srvyr` pasa de Imports a Suggests. Solo se usa con diseños de `srvyr` que no son
     `survey.design2` (por ejemplo, pesos replicados).
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` con diseño complejo tienen el argumento
+  `casos_se`. Con `casos_se = FALSE` omiten `casos_se` y `casos_val_se` y no calculan esos errores.
+  Por defecto se mantienen.
+* Se eliminó `R/helpers_moe.R`, código interno sin uso.
 * Cambios de comportamiento en las tablas (corrección de bugs; los resultados pueden cambiar
   en bases ya procesadas):
   * `tabla_vars_segmentos()` y `tabla_categorias()` sin diseño complejo: un caso con ponderador

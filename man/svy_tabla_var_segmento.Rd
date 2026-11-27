@@ -10,7 +10,8 @@ svy_tabla_var_segmento(
   .segmento = NULL,
   miss = NULL,
   vartype = c("ci", "se"),
-  level = 0.95
+  level = 0.95,
+  casos_se = TRUE
 )
 }
 \arguments{
@@ -26,6 +27,8 @@ de variable \code{.var}. Por defecto NULL}
 \item{vartype}{chr vector. Tipo de error para estimaciones (\code{ci}, \code{se}, etc.).}
 
 \item{level}{double. Nivel de significancia para intervalos de confianza}
+
+\item{casos_se}{logical. Si es \code{FALSE}, omite \code{casos_se} y \code{casos_val_se} (más rápido).}
 }
 \value{
 tibble

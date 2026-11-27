@@ -15,11 +15,6 @@
 #' @importFrom rlang  %||%
 
 tabla_categoria <- function(.df, .var, .wt = NULL, miss = NULL) {
-  # RULE-001: un caso con peso NA se excluye; el aviso lo da tabla_categorias().
-  if (!is.null(.wt)) {
-    .df <- .df[!is.na(.df[[.wt]]), , drop = FALSE]
-  }
-
   v_pregunta <- .df[[.var]]
 
   # Si no hay pesos, se construye un vector de 1.
@@ -27,6 +22,13 @@ tabla_categoria <- function(.df, .var, .wt = NULL, miss = NULL) {
     v_wgt <- rep(1L, length(v_pregunta))
   } else {
     v_wgt <- .df[[.wt]]
+  }
+
+  # RULE-001: un caso con peso NA se excluye; el aviso lo da tabla_categorias().
+  if (anyNA(v_wgt)) {
+    peso_ok <- !is.na(v_wgt)
+    v_pregunta <- v_pregunta[peso_ok]
+    v_wgt <- v_wgt[peso_ok]
   }
 
   df_agg <- data.frame(
@@ -348,12 +350,6 @@ tabla_var_segmento <- function(
   miss = NULL,
   total = FALSE
 ) {
-  # RULE-001: un caso con peso NA se excluye; el aviso lo da
-  # tabla_vars_segmentos().
-  if (!is.null(.wt)) {
-    .df <- .df[!is.na(.df[[.wt]]), , drop = FALSE]
-  }
-
   v_pregunta <- .df[[.var]]
 
   # Si no hay pesos, se construye un vector de 1.
@@ -372,6 +368,15 @@ tabla_var_segmento <- function(
     v_segmento <- .df[[.segmento]]
     segmento_var <- .segmento
     segmento_lab <- attr(.df[[.segmento]], "label", exact = TRUE) %||% "-"
+  }
+
+  # RULE-001: un caso con peso NA se excluye; el aviso lo da
+  # tabla_vars_segmentos().
+  if (anyNA(v_wgt)) {
+    peso_ok <- !is.na(v_wgt)
+    v_pregunta <- v_pregunta[peso_ok]
+    v_wgt <- v_wgt[peso_ok]
+    v_segmento <- v_segmento[peso_ok]
   }
 
   df_agg <- data.frame(

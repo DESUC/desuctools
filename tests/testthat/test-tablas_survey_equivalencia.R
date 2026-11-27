@@ -59,3 +59,15 @@ test_that("diseños de pesos replicados usan la ruta srvyr", {
   ref <- survey::svyby(~p_fct, ~sexo, rep, survey::svymean)
   expect_equal(r$prop[r$pregunta_cat == "Sí"], unname(ref[[2]]), tolerance = 1e-10)
 })
+
+test_that("casos_se = FALSE omite casos_se y casos_val_se sin cambiar lo demás (Q-CASOS_SE)", {
+  completo <- svy_correr_caso(svy_dis$estrat_conglom, svy_casos()$miss)
+  caso <- svy_casos()$miss
+  caso$args$casos_se <- FALSE
+  sin_se <- svy_correr_caso(svy_dis$estrat_conglom, caso)
+  expect_false(any(c("casos_se", "casos_val_se") %in% names(sin_se)))
+  expect_equal(sin_se, completo[setdiff(names(completo), c("casos_se", "casos_val_se"))],
+               tolerance = 1e-12)
+  sin_se_df <- tabla_vars_segmentos(svy_dis$estrat_conglom, p_fct, sexo, casos_se = FALSE)
+  expect_false("casos_se" %in% names(sin_se_df))
+})

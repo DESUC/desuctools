@@ -26,6 +26,7 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
   ...
 )
 
@@ -36,6 +37,7 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
   ...
 )
 }
@@ -57,6 +59,9 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
 \item{vartype}{chr vector. Tipo de error para estimaciones de encuesta.}
 
 \item{level}{double. Nivel de confianza para intervalos.}
+
+\item{casos_se}{logical. Con diseño complejo, si es \code{FALSE} omite \code{casos_se} y
+\code{casos_val_se}.}
 }
 \value{
 tibble
