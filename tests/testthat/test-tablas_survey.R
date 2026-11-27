@@ -17,7 +17,7 @@ d <- data.frame(
   wgt = c(rep(0.5, 10), rep(1.5, 10))
 )
 
-s <- srvyr::as_survey_design(d, weights = wgt)
+s <- survey::svydesign(ids = ~1, weights = ~wgt, data = d)
 # svy_tabla_var_segmento ---------------------------------------------------------
 
 # Resultados sin segmentos
@@ -299,7 +299,7 @@ test_that("svy_tabla_vars_segmentos permite que .vars y .segmentos coincidan", {
 test_that("una columna llamada 'total' no interfiere con el total interno", {
   d_tot <- d
   d_tot$total <- d_tot$esc
-  s_tot <- srvyr::as_survey_design(d_tot, weights = wgt)
+  s_tot <- survey::svydesign(ids = ~1, weights = ~wgt, data = d_tot)
 
   result <- svy_tabla_var_segmento(s_tot, .var = "total")
 
@@ -344,7 +344,7 @@ test_that("prop_val es NA si el segmento no tiene casos válidos", {
     ifelse(d_na$x == "a", 9, unclass(d_na$lab_na)),
     labels = c("Sí" = 1, "No" = 0, "NS/NR" = 9)
   )
-  s_na <- srvyr::as_survey_design(d_na, weights = wgt)
+  s_na <- survey::svydesign(ids = ~1, weights = ~wgt, data = d_na)
 
   # Con prop = 1 el método xlogit para el CI genera warnings esperables.
   result <- suppressWarnings(

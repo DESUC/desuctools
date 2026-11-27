@@ -282,6 +282,7 @@ test_that("RULE-012: celdas vacías conservan fila con casos 0, prop 0 e IC NaN"
 })
 
 test_that("RULE-012: tabla_vars_segmentos.survey.design2 y .tbl_svy dan el mismo resultado", {
+  skip_if_not_installed("srvyr")
   tab_design2 <- tabla_vars_segmentos(svy_diseno, c(p1, nota), g, miss = c(9, 99))
   tab_tbl_svy <- tabla_vars_segmentos(
     srvyr::as_survey_design(svy_diseno),

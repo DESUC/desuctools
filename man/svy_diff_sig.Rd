@@ -13,6 +13,6 @@ svy_diff_sig(.df)
 data.frame
 }
 \description{
-Determina diferencias significativas según intervalos de confianza calculados desde
-\code{srvyr}.
+Determina diferencias significativas según intervalos de confianza calculados con
+\code{survey}.
 }

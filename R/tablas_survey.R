@@ -18,7 +18,6 @@
 #' @param level double. Nivel de significancia para intervalos de confianza
 #'
 #' @importFrom rlang %||% .data
-#' @importFrom srvyr survey_mean
 #'
 #' @return tibble
 #'
@@ -61,19 +60,25 @@ svy_tabla_var_segmento <- function(.df,
 
     .df[["variables"]][[.var]] <- v_fct
 
-    tab <- .df |>
-      dplyr::group_by(pick(all_of(c(seg_col, .var))), .drop = FALSE) |>
-      dplyr::summarise(
-        casos_unwt = srvyr::unweighted(n()),
-        casos = srvyr::survey_total(),
-        prop = srvyr::survey_prop(
-          vartype = vartype,
-          level = level,
-          proportion = TRUE,
-          prop_method = "xlogit"
-        ),
-        .groups = "drop"
-      )
+    if (inherits(.df, "survey.design2")) {
+      tab <- desuc_svy_tab_categorica(.df, seg_col, .var, vartype, level)
+    } else {
+      # Otros diseños de srvyr (p. ej. pesos replicados): ruta srvyr.
+      desuc_requiere_srvyr()
+      tab <- .df |>
+        dplyr::group_by(pick(all_of(c(seg_col, .var))), .drop = FALSE) |>
+        dplyr::summarise(
+          casos_unwt = srvyr::unweighted(n()),
+          casos = srvyr::survey_total(),
+          prop = srvyr::survey_prop(
+            vartype = vartype,
+            level = level,
+            proportion = TRUE,
+            prop_method = "xlogit"
+          ),
+          .groups = "drop"
+        )
+    }
 
     if (!is.null(miss)) {
       # Para variables labelled, los códigos de `miss` (p.ej. 9) deben
@@ -102,20 +107,25 @@ svy_tabla_var_segmento <- function(.df,
     .df[["variables"]][[".desuc_is_valid"]] <- es_valido
     .df[["variables"]][[".desuc_val"]] <- ifelse(es_valido, v_pregunta, NA_real_)
 
-    tab <- .df |>
-      dplyr::group_by(pick(all_of(seg_col)), .drop = FALSE) |>
-      dplyr::summarise(
-        casos_unwt = srvyr::unweighted(n()),
-        casos = srvyr::survey_total(),
-        casos_val = srvyr::survey_total(.data[[".desuc_is_valid"]]),
-        mean = srvyr::survey_mean(
-          .data[[".desuc_val"]],
-          vartype = vartype,
-          level = level,
-          na.rm = TRUE
-        ),
-        .groups = "drop"
-      )
+    if (inherits(.df, "survey.design2")) {
+      tab <- desuc_svy_tab_media(.df, seg_col, vartype, level)
+    } else {
+      desuc_requiere_srvyr()
+      tab <- .df |>
+        dplyr::group_by(pick(all_of(seg_col)), .drop = FALSE) |>
+        dplyr::summarise(
+          casos_unwt = srvyr::unweighted(n()),
+          casos = srvyr::survey_total(),
+          casos_val = srvyr::survey_total(.data[[".desuc_is_valid"]]),
+          mean = srvyr::survey_mean(
+            .data[[".desuc_val"]],
+            vartype = vartype,
+            level = level,
+            na.rm = TRUE
+          ),
+          .groups = "drop"
+        )
+    }
 
     tab$pregunta_cat <- "mean"
   }
@@ -258,10 +268,8 @@ tabla_vars_segmentos.survey.design2 <- function(
   level = 0.95,
   ...
 ) {
-  .df_tbl <- srvyr::as_survey_design(.df)
-
-  tabla_vars_segmentos(
-    .df = .df_tbl,
+  tabla_vars_segmentos.tbl_svy(
+    .df = .df,
     .vars = {{ .vars }},
     .segmentos = {{ .segmentos }},
     miss = miss,
@@ -274,8 +282,8 @@ tabla_vars_segmentos.survey.design2 <- function(
 #' @title Comparación entre intervalos de confianza
 #'
 #' @description
-#' Determina diferencias significativas según intervalos de confianza calculados desde
-#' `srvyr`.
+#' Determina diferencias significativas según intervalos de confianza calculados con
+#' `survey`.
 #'
 #' @name svy_diff_sig
 #'
@@ -312,4 +320,10 @@ svy_diff_sig <- function(.df){
   )
 
   .df
+}
+
+desuc_requiere_srvyr <- function() {
+  if (!requireNamespace("srvyr", quietly = TRUE)) {
+    stop("Este dise\u00f1o no es `survey.design2`: se necesita el paquete 'srvyr'.", call. = FALSE)
+  }
 }

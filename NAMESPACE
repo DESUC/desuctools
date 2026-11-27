@@ -119,7 +119,6 @@ importFrom(rlang,
   quo_is_null
 )
 importFrom(scales,percent)
-importFrom(srvyr,survey_mean)
 importFrom(stringr,
   str_c,
   str_detect,

@@ -14,6 +14,15 @@
   * ENUSC 2023 y 2025: victimización de hogares, estimación directa en zonas urbanas.
   * Censo 2017 y 2024: proporción de inmigrantes internacionales.
 
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` con diseño complejo se calculan
+  directamente con `survey`, sin `srvyr`:
+  * Son unas 12 veces más rápidas (20 variables × 5 segmentos: de 3,6 a 0,3 segundos).
+  * Las estimaciones, errores estándar e intervalos son los mismos que antes (diferencia menor
+    que 1e-10 en los tests de equivalencia).
+  * Ahora funcionan con diseños posestratificados o calibrados (`survey::postStratify()`), que
+    antes fallaban con "incorrect number of dimensions".
+  * `srvyr` pasa de Imports a Suggests. Solo se usa con diseños de `srvyr` que no son
+    `survey.design2` (por ejemplo, pesos replicados).
 * `rec_nse_aim2023()` (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):
   * Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con
     combinaciones repetidas o con algún NA/99, `merge()` reordenaba las filas y el GSE quedaba
