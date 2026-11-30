@@ -31,14 +31,14 @@ svy_diseno <- survey::svydesign(ids = ~1, weights = ~w, data = svy_datos)
 
 # test -------------------------------------------------------------------------
 dis <- survey::svydesign(
-    ids = ~1,
-    weights = ~w,
-    data = data.frame(
-      p = factor(c("a", "b", "b", "a", "c", "c", "c", "a")),
-      g = c(1, 1, 1, 1, 2, 2, 2, 2),
-      w = c(1, 2, 1, 2, 1, 2, 1, 2)
-    )
+  ids = ~1,
+  weights = ~w,
+  data = data.frame(
+    p = factor(c("a", "b", "b", "a", "c", "c", "c", "a")),
+    g = c(1, 1, 1, 1, 2, 2, 2, 2),
+    w = c(1, 2, 1, 2, 1, 2, 1, 2)
   )
+)
 tab <- svy_tabla_vars_segmentos(dis, p, g)
 vacia <- tab$casos_unwt == 0
 expect_identical(which(vacia), c(3L, 5L))

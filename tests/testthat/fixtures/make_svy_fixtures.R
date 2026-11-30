@@ -20,7 +20,8 @@ gen_datos <- function(n_estratos, psu_por_estrato, n_por_psu) {
     for (j in seq_len(psu_por_estrato[h])) {
       m <- n_por_psu[(h + j) %% length(n_por_psu) + 1]
       filas[[length(filas) + 1]] <- data.frame(
-        estrato = h, psu = h * 100 + j,
+        estrato = h,
+        psu = h * 100 + j,
         peso = round(stats::runif(m, 20, 300), 2) * (1 + h / 5)
       )
     }
@@ -28,22 +29,45 @@ gen_datos <- function(n_estratos, psu_por_estrato, n_por_psu) {
   d <- do.call(rbind, filas)
   n <- nrow(d)
   efecto <- stats::rnorm(length(unique(d$psu)))[match(d$psu, unique(d$psu))]
-  d$sexo <- factor(sample(c("Hombre", "Mujer"), n, TRUE), levels = c("Hombre", "Mujer"))
+  d$sexo <- factor(
+    sample(c("Hombre", "Mujer"), n, TRUE),
+    levels = c("Hombre", "Mujer")
+  )
   # Segmento labelled con una etiqueta sin casos (zona 3 = "Rural extrema").
-  d$zona <- haven::labelled(sample(1:2, n, TRUE, prob = c(0.7, 0.3)),
-                            labels = c("Urbana" = 1, "Rural" = 2, "Rural extrema" = 3),
-                            label = "Zona")
+  d$zona <- haven::labelled(
+    sample(1:2, n, TRUE, prob = c(0.7, 0.3)),
+    labels = c("Urbana" = 1, "Rural" = 2, "Rural extrema" = 3),
+    label = "Zona"
+  )
   # Segmento con NA.
-  d$gse <- factor(sample(c("ABC1", "C2", "C3", "D", NA), n, TRUE, prob = c(0.1, 0.2, 0.3, 0.3, 0.1)),
-                  levels = c("ABC1", "C2", "C3", "D", "E"))
+  d$gse <- factor(
+    sample(
+      c("ABC1", "C2", "C3", "D", NA),
+      n,
+      TRUE,
+      prob = c(0.1, 0.2, 0.3, 0.3, 0.1)
+    ),
+    levels = c("ABC1", "C2", "C3", "D", "E")
+  )
   # Factor con nivel sin casos.
-  d$p_fct <- factor(ifelse(efecto + stats::rnorm(n) > 0, "Sí", "No"), levels = c("Sí", "No", "No aplica"))
+  d$p_fct <- factor(
+    ifelse(efecto + stats::rnorm(n) > 0, "Sí", "No"),
+    levels = c("Sí", "No", "No aplica")
+  )
   # Labelled con NS/NR (9) y NA.
   p <- sample(c(1:3, 9, NA), n, TRUE, prob = c(0.4, 0.3, 0.2, 0.07, 0.03))
-  d$p_lab <- haven::labelled(p, labels = c("Mucho" = 1, "Algo" = 2, "Nada" = 3, "NS/NR" = 9),
-                             label = "Confianza")
+  d$p_lab <- haven::labelled(
+    p,
+    labels = c("Mucho" = 1, "Algo" = 2, "Nada" = 3, "NS/NR" = 9),
+    label = "Confianza"
+  )
   # Character con NA.
-  d$p_chr <- sample(c("A favor", "En contra", NA), n, TRUE, prob = c(0.5, 0.45, 0.05))
+  d$p_chr <- sample(
+    c("A favor", "En contra", NA),
+    n,
+    TRUE,
+    prob = c(0.5, 0.45, 0.05)
+  )
   # Categoría muy poco frecuente (prop cercana a 0 en algunos segmentos).
   d$p_raro <- factor(ifelse(stats::runif(n) < 0.02, "Raro", "Común"))
   # Numérica continua, con NA y código 99.
@@ -53,8 +77,10 @@ gen_datos <- function(n_estratos, psu_por_estrato, n_por_psu) {
   d$p_num_na[sample(n, round(n * 0.05))] <- 99
   # Sin respuestas válidas en un segmento completo (Mujer).
   d$p_num_seg <- ifelse(d$sexo == "Mujer", NA, d$p_num)
-  d$p_lab_seg <- haven::labelled(ifelse(d$sexo == "Mujer", 9, sample(1:2, n, TRUE)),
-                                 labels = c("Sí" = 1, "No" = 2, "NS/NR" = 9))
+  d$p_lab_seg <- haven::labelled(
+    ifelse(d$sexo == "Mujer", 9, sample(1:2, n, TRUE)),
+    labels = c("Sí" = 1, "No" = 2, "NS/NR" = 9)
+  )
   d$N <- 4000 + 500 * d$estrato
   d
 }

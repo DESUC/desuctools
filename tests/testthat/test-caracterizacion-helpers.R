@@ -19,7 +19,12 @@ test_that("RULE-049: shift_missing sin .var2 deja NA en la primera", {
 })
 
 test_that("RULE-049: shift_missing con missing propio", {
-  out <- shift_missing(data.frame(p1 = c(9, 99), p2 = c(1, 2)), p1, p2, missing = 9)
+  out <- shift_missing(
+    data.frame(p1 = c(9, 99), p2 = c(1, 2)),
+    p1,
+    p2,
+    missing = 9
+  )
 
   expect_identical(out$p1, c(1, 99))
   expect_identical(out$p2, c(NA, 2))
@@ -40,7 +45,10 @@ test_that("RULE-053: str_entre extrae entre delimitadores y conserva nombres", {
     str_entre(c(n = "P1 [ abc  def ] fin"), ini = "\\[", fin = "\\]"),
     c(n = "abc def")
   )
-  expect_identical(str_entre("sin delimitador", ini = "\\[", fin = "\\]"), NA_character_)
+  expect_identical(
+    str_entre("sin delimitador", ini = "\\[", fin = "\\]"),
+    NA_character_
+  )
   expect_identical(str_entre("  texto  libre "), "texto libre")
 })
 
@@ -64,7 +72,10 @@ test_that("RULE-053: str_entre_parentesis toma desde el primer '(' hasta el últ
 # digitos_entero ----------------------------------------------------------
 
 test_that("RULE-050: digitos_entero reescala a N dígitos enteros; 0 da NaN", {
-  expect_equal(digitos_entero(c(0.1234, 1234, -12345), digits = 3), c(123.4, 123.4, -123.45))
+  expect_equal(
+    digitos_entero(c(0.1234, 1234, -12345), digits = 3),
+    c(123.4, 123.4, -123.45)
+  )
   expect_equal(digitos_entero(c(5, 123456)), c(50, 12.3456))
   expect_identical(digitos_entero(0), NaN)
 })
@@ -73,7 +84,14 @@ test_that("RULE-050: digitos_entero reescala a N dígitos enteros; 0 da NaN", {
 
 test_that("RULE-052: is_email no está anclado y distingue mayúsculas", {
   expect_identical(
-    is_email(c("a@b.cl", "ab.cl", "A@B.CL", "x a@b.cl", "nombre.apellido@dominio.com", NA)),
+    is_email(c(
+      "a@b.cl",
+      "ab.cl",
+      "A@B.CL",
+      "x a@b.cl",
+      "nombre.apellido@dominio.com",
+      NA
+    )),
     c(TRUE, FALSE, FALSE, TRUE, TRUE, NA)
   )
 })
@@ -84,8 +102,19 @@ test_that("RULE-051: fct_reorder_cat ordena preguntas por el valor de cat_orden"
   f <- factor(c("A", "A", "B", "B"))
   cat <- c("Muy de acuerdo", "Otro", "Muy de acuerdo", "Otro")
 
-  out <- fct_reorder_cat(f, cat, c(0.6, 0.4, 0.4, 0.6), cat_orden = "Muy de acuerdo")
-  out_desc <- fct_reorder_cat(f, cat, c(0.6, 0.4, 0.4, 0.6), cat_orden = "Muy de acuerdo", .desc = TRUE)
+  out <- fct_reorder_cat(
+    f,
+    cat,
+    c(0.6, 0.4, 0.4, 0.6),
+    cat_orden = "Muy de acuerdo"
+  )
+  out_desc <- fct_reorder_cat(
+    f,
+    cat,
+    c(0.6, 0.4, 0.4, 0.6),
+    cat_orden = "Muy de acuerdo",
+    .desc = TRUE
+  )
 
   expect_identical(levels(out), c("B", "A"))
   expect_identical(as.character(out), c("A", "A", "B", "B"))

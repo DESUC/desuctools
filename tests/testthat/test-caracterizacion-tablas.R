@@ -58,14 +58,20 @@ test_that("RULE-001: el segmento NA es una categoría más", {
   expect_identical(tab$prop, c(0.5, 0.5, 0, 1))
 
   tab_tot <- tabla_vars_segmentos(df, p, s, total = TRUE)
-  expect_identical(as.character(tab_tot$segmento_cat), c("x", "x", NA, NA, "Total", "Total"))
+  expect_identical(
+    as.character(tab_tot$segmento_cat),
+    c("x", "x", NA, NA, "Total", "Total")
+  )
   expect_identical(levels(tab_tot$segmento_cat), c("x", NA, "Total"))
   expect_identical(tab_tot$casos, c(1, 1, 0, 1, 1, 2))
   expect_equal(tab_tot$prop, c(0.5, 0.5, 0, 1, 1 / 3, 2 / 3))
 })
 
 test_that("RULE-002: un segmento sin casos da prop = 0 (no NaN)", {
-  df <- data.frame(p = c("a", "b"), s = factor(c("x", "x"), levels = c("x", "z")))
+  df <- data.frame(
+    p = c("a", "b"),
+    s = factor(c("x", "x"), levels = c("x", "z"))
+  )
 
   tab <- tabla_vars_segmentos(df, p, s)
 
@@ -84,9 +90,15 @@ test_that("RULE-003: prop y prop_val de labelled con miss = 9 (sin segmento)", {
   expect_identical(
     names(tab),
     c(
-      "segmento_var", "segmento_lab", "segmento_cat",
-      "pregunta_var", "pregunta_lab", "pregunta_cat",
-      "casos", "prop", "prop_val"
+      "segmento_var",
+      "segmento_lab",
+      "segmento_cat",
+      "pregunta_var",
+      "pregunta_lab",
+      "pregunta_cat",
+      "casos",
+      "prop",
+      "prop_val"
     )
   )
   expect_identical(as.character(tab$segmento_cat), rep("Total", 3))
@@ -104,7 +116,10 @@ test_that("RULE-005 RULE-002 RULE-008: total = TRUE agrega segmento Total y cuen
   tab <- tabla_vars_segmentos(df, p, s, miss = "x", total = TRUE)
 
   expect_identical(levels(tab$segmento_cat), c("h", "m", "Total"))
-  expect_identical(as.character(tab$segmento_cat), rep(c("h", "m", "Total"), each = 3))
+  expect_identical(
+    as.character(tab$segmento_cat),
+    rep(c("h", "m", "Total"), each = 3)
+  )
   expect_identical(as.character(tab$pregunta_cat), rep(c("a", "b", "x"), 3))
   expect_equal(tab$casos, c(1, 2, 0, 1, 0, 1, 2, 2, 1))
   expect_equal(tab$prop, c(1 / 3, 2 / 3, 0, 0.5, 0, 0.5, 0.4, 0.4, 0.2))
@@ -135,10 +150,17 @@ test_that("RULE-007: numérica con etiquetas solo para códigos de miss se prome
 
   # Sin miss sigue siendo categórica.
   tab_cat <- tabla_vars_segmentos(df, edad)
-  expect_identical(as.character(tab_cat$pregunta_cat), c("30", "45", "60", "NS"))
+  expect_identical(
+    as.character(tab_cat$pregunta_cat),
+    c("30", "45", "60", "NS")
+  )
 
   # Con diseño complejo, lo mismo.
-  dis <- survey::svydesign(ids = ~1, weights = ~w, data = cbind(df, w = c(1, 1, 2, 1)))
+  dis <- survey::svydesign(
+    ids = ~1,
+    weights = ~w,
+    data = cbind(df, w = c(1, 1, 2, 1))
+  )
   tab_svy <- svy_tabla_vars_segmentos(dis, edad, miss = 99)
   expect_identical(tab_svy$pregunta_cat, "mean")
   expect_equal(tab_svy$mean, (30 + 45 + 2 * 60) / 4)
@@ -154,8 +176,20 @@ test_that("RULE-007: labelled sin etiquetas se promedia", {
 })
 
 test_that("RULE-009: vars() se acepta como c() y varias variables y segmentos se apilan", {
-  tab_c <- tabla_vars_segmentos(df_tab, c(p1, nota), c(sexo), .wt = wgt, miss = c(9, 99))
-  tab_vars <- tabla_vars_segmentos(df_tab, dplyr::vars(p1, nota), dplyr::vars(sexo), .wt = wgt, miss = c(9, 99))
+  tab_c <- tabla_vars_segmentos(
+    df_tab,
+    c(p1, nota),
+    c(sexo),
+    .wt = wgt,
+    miss = c(9, 99)
+  )
+  tab_vars <- tabla_vars_segmentos(
+    df_tab,
+    dplyr::vars(p1, nota),
+    dplyr::vars(sexo),
+    .wt = wgt,
+    miss = c(9, 99)
+  )
 
   expect_identical(tab_c, tab_vars)
   expect_identical(unique(tab_c$pregunta_var), c("p1", "nota"))
@@ -249,10 +283,20 @@ test_that("RULE-012: svy_tabla_vars_segmentos entrega columnas de casos, prop, I
   expect_identical(
     names(tab),
     c(
-      "segmento_var", "segmento_lab", "segmento_cat",
-      "pregunta_var", "pregunta_lab", "pregunta_cat",
-      "casos_unwt", "casos", "casos_se",
-      "prop", "prop_low", "prop_upp", "prop_se", "diff_sig"
+      "segmento_var",
+      "segmento_lab",
+      "segmento_cat",
+      "pregunta_var",
+      "pregunta_lab",
+      "pregunta_cat",
+      "casos_unwt",
+      "casos",
+      "casos_se",
+      "prop",
+      "prop_low",
+      "prop_upp",
+      "prop_se",
+      "diff_sig"
     )
   )
   expect_identical(nrow(tab), 6L)
@@ -305,14 +349,24 @@ test_that("RULE-012: celdas vacías conservan fila con casos 0, prop 0 e IC NaN"
 
 test_that("RULE-012: tabla_vars_segmentos.survey.design2 y .tbl_svy dan el mismo resultado", {
   skip_if_not_installed("srvyr")
-  tab_design2 <- tabla_vars_segmentos(svy_diseno, c(p1, nota), g, miss = c(9, 99))
+  tab_design2 <- tabla_vars_segmentos(
+    svy_diseno,
+    c(p1, nota),
+    g,
+    miss = c(9, 99)
+  )
   tab_tbl_svy <- tabla_vars_segmentos(
     srvyr::as_survey_design(svy_diseno),
     c(p1, nota),
     g,
     miss = c(9, 99)
   )
-  tab_svy <- svy_tabla_vars_segmentos(svy_diseno, c(p1, nota), g, miss = c(9, 99))
+  tab_svy <- svy_tabla_vars_segmentos(
+    svy_diseno,
+    c(p1, nota),
+    g,
+    miss = c(9, 99)
+  )
 
   expect_identical(tab_design2, tab_tbl_svy)
   expect_identical(tab_design2, tab_svy)
@@ -344,13 +398,20 @@ test_that("RULE-015: svy_diff_sig compara cada fila contra la primera", {
 
 test_that("RULE-015: svy_diff_sig excluye categorías missing y usa la primera válida como referencia", {
   d <- data.frame(
-    pregunta_cat = factor(c("NS", "a", "b", NA), levels = c("NS", "a", "b", NA), exclude = NULL),
+    pregunta_cat = factor(
+      c("NS", "a", "b", NA),
+      levels = c("NS", "a", "b", NA),
+      exclude = NULL
+    ),
     prop_low = c(0.01, 0.30, 0.05, 0.40),
     prop_upp = c(0.05, 0.50, 0.15, 0.60),
     casos = c(5, 10, 10, 3)
   )
 
-  expect_identical(svy_diff_sig(d, miss = "NS")$diff_sig, c(NA, FALSE, TRUE, NA))
+  expect_identical(
+    svy_diff_sig(d, miss = "NS")$diff_sig,
+    c(NA, FALSE, TRUE, NA)
+  )
 })
 
 test_that("RULE-015: svy_diff_sig deja NA las filas con casos = 0", {
@@ -367,7 +428,11 @@ test_that("RULE-015: svy_diff_sig deja NA las filas con casos = 0", {
 
 test_that("RULE-015: svy_diff_sig con IC que solo se tocan en un extremo da FALSE", {
   # Comparación estricta (<, >): low = upp del otro no cuenta como no traslape.
-  d <- data.frame(prop_low = c(0.5, 0.25), prop_upp = c(0.75, 0.5), casos = c(5, 5))
+  d <- data.frame(
+    prop_low = c(0.5, 0.25),
+    prop_upp = c(0.75, 0.5),
+    casos = c(5, 5)
+  )
 
   expect_identical(svy_diff_sig(d)$diff_sig, c(FALSE, FALSE))
 })
@@ -385,10 +450,14 @@ test_that("RULE-015: svy_diff_sig sin columna casos compara todas las filas", {
 
 test_that("RULE-015: en medias, cada segmento se compara contra el primero", {
   dis <- survey::svydesign(
-    ids = ~1, weights = ~w,
+    ids = ~1,
+    weights = ~w,
     data = data.frame(
       y = c(1, 2, 1, 2, 10, 11, 10, 11, 1.5, 1.5, NA, NA),
-      g = factor(rep(c("a", "b", "c"), each = 4), levels = c("a", "b", "c", "d")),
+      g = factor(
+        rep(c("a", "b", "c"), each = 4),
+        levels = c("a", "b", "c", "d")
+      ),
       w = 1
     )
   )

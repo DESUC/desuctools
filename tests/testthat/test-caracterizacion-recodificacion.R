@@ -4,7 +4,10 @@
 #
 # Fijan el comportamiento ACTUAL (legacy).
 
-etiquetas_gse <- stats::setNames(1:7, c("E", "D", "C3", "C2", "C1b", "C1a", "AB"))
+etiquetas_gse <- stats::setNames(
+  1:7,
+  c("E", "D", "C3", "C2", "C1b", "C1a", "AB")
+)
 
 # rec_cat_5a3 / rec_cat_7a3 -----------------------------------------------
 
@@ -18,7 +21,10 @@ test_that("RULE-023 RULE-024: rec_cat_5a3 lleva 1-2 a 1, 3 a 2, 4-5 a 3 y el res
     c(1, 1, 2, 3, 3, 9, 9, NA, 9, 9)
   )
   expect_identical(class(out), c("haven_labelled", "vctrs_vctr", "double"))
-  expect_identical(attr(out, "labels"), c(Bajo = 1, Medio = 2, Alto = 3, NS = 9))
+  expect_identical(
+    attr(out, "labels"),
+    c(Bajo = 1, Medio = 2, Alto = 3, NS = 9)
+  )
   expect_identical(attr(out, "label"), "Likert")
 })
 
@@ -119,7 +125,12 @@ test_that("RULE-020: rec_nse_aim2023 mapea cada código crudo de .edu_jh (1:10) 
   # Firma de cada nivel educativo con 4 sondas de una fila (ocu, tramo):
   # (1, 1), (1, 2), (1, 3), (7, 3). Ninguna toca las celdas que cambian.
   firma <- function(edu) {
-    c(gse_una_fila(edu, 1, 1), gse_una_fila(edu, 1, 2), gse_una_fila(edu, 1, 3), gse_una_fila(edu, 7, 3))
+    c(
+      gse_una_fila(edu, 1, 1),
+      gse_una_fila(edu, 1, 2),
+      gse_una_fila(edu, 1, 3),
+      gse_una_fila(edu, 7, 3)
+    )
   }
   e1 <- c("E", "E", "D", "D")
   e2 <- c("E", "E", "D", "C3")
@@ -138,8 +149,11 @@ test_that("RULE-020: rec_nse_aim2023 mapea cada código crudo de .ocu_jh (1:10) 
   # (1, 1), (1, 2), (1, 3), (1, 5), (3, 3). Ninguna toca las celdas que cambian.
   firma <- function(ocu) {
     c(
-      gse_una_fila(1, ocu, 1), gse_una_fila(1, ocu, 2), gse_una_fila(1, ocu, 3),
-      gse_una_fila(1, ocu, 5), gse_una_fila(3, ocu, 3)
+      gse_una_fila(1, ocu, 1),
+      gse_una_fila(1, ocu, 2),
+      gse_una_fila(1, ocu, 3),
+      gse_una_fila(1, ocu, 5),
+      gse_una_fila(3, ocu, 3)
     )
   }
   o1 <- c("E", "E", "D", "C3", "D")
@@ -171,7 +185,10 @@ test_that("RULE-021: rec_nse_aim2023(factor = TRUE) devuelve factor ordenado de 
   expect_identical(levels(out), c("E", "D", "C3", "C2", "C1b", "C1a", "AB"))
   expect_identical(as.character(out), "D")
 
-  expect_identical(as.character(rec_nse_aim2023(1, 1, 99, factor = TRUE)), NA_character_)
+  expect_identical(
+    as.character(rec_nse_aim2023(1, 1, 99, factor = TRUE)),
+    NA_character_
+  )
 })
 
 test_that("RULE-019: rec_nse_aim2023 exige insumos de igual longitud", {
@@ -189,10 +206,26 @@ test_that("RULE-019: rec_nse_aim2023 exige insumos de igual longitud", {
 
 test_that("RULE-020: rec_nse_aim2023 rechaza códigos fuera de rango; .ocu_jh acepta 1:10", {
   # El mensaje tiene tilde ("códigos"): se compara solo la parte ASCII (D15).
-  expect_error(rec_nse_aim2023(11, 1, 1), "'.edu_jh' fuera del rango 1-10, 99 (AIM).", fixed = TRUE)
-  expect_error(rec_nse_aim2023(0, 1, 1), "'.edu_jh' fuera del rango 1-10, 99 (AIM).", fixed = TRUE)
-  expect_error(rec_nse_aim2023(1, 11, 1), "'.ocu_jh' fuera del rango 1-10, 99 (AIM).", fixed = TRUE)
-  expect_error(rec_nse_aim2023(1, 1, 8), "'.tramo_ingreso' fuera del rango 1-7, 99.", fixed = TRUE)
+  expect_error(
+    rec_nse_aim2023(11, 1, 1),
+    "'.edu_jh' fuera del rango 1-10, 99 (AIM).",
+    fixed = TRUE
+  )
+  expect_error(
+    rec_nse_aim2023(0, 1, 1),
+    "'.edu_jh' fuera del rango 1-10, 99 (AIM).",
+    fixed = TRUE
+  )
+  expect_error(
+    rec_nse_aim2023(1, 11, 1),
+    "'.ocu_jh' fuera del rango 1-10, 99 (AIM).",
+    fixed = TRUE
+  )
+  expect_error(
+    rec_nse_aim2023(1, 1, 8),
+    "'.tramo_ingreso' fuera del rango 1-7, 99.",
+    fixed = TRUE
+  )
   expect_no_error(rec_nse_aim2023(1, 10, 1))
 })
 
@@ -210,7 +243,10 @@ test_that("RULE-027: rev_niveles.factor sin niveles_inv invierte todos los nivel
 })
 
 test_that("RULE-027: rev_niveles.factor con niveles_inv los pone primero invertidos", {
-  out <- rev_niveles(factor(c("a", "b", "c", "NS")), niveles_inv = c("a", "b", "c"))
+  out <- rev_niveles(
+    factor(c("a", "b", "c", "NS")),
+    niveles_inv = c("a", "b", "c")
+  )
 
   expect_identical(levels(out), c("c", "b", "a", "NS"))
   expect_identical(as.character(out), c("a", "b", "c", "NS"))
@@ -234,13 +270,19 @@ test_that("RULE-028: rev_niveles en labelled 2:5 da 4:1 con etiquetas desplazada
 })
 
 test_that("RULE-028: rev_niveles.numeric con rango_inv invierte solo dentro del rango", {
-  expect_identical(rev_niveles(c(1, 2, 3, 4, 5, 9), rango_inv = c(1, 5)), c(5, 4, 3, 2, 1, 9))
+  expect_identical(
+    rev_niveles(c(1, 2, 3, 4, 5, 9), rango_inv = c(1, 5)),
+    c(5, 4, 3, 2, 1, 9)
+  )
 })
 
 test_that("RULE-028: rev_niveles con NA o con un extremo ausente da NA", {
   # defecto conocido: RULE-028 (cambia en Fase 2)
   out_na <- rev_niveles(haven::labelled(c(1, NA, 3), c(a = 1, c = 3)))
-  expect_identical(unclass(out_na), structure(c(NA, NA, NA), labels = c(a = NA, c = NA)))
+  expect_identical(
+    unclass(out_na),
+    structure(c(NA, NA, NA), labels = c(a = NA, c = NA))
+  )
   expect_identical(attr(out_na, "labels"), c(a = NA, c = NA))
 
   # ifelse() con condición NA devuelve logical NA.
@@ -254,7 +296,10 @@ test_that("RULE-029: rev_niveles.default invierte el orden de los elementos", {
 
 test_that("D19: rev_niveles devuelve clase 'haven_labelled' sola y x[1:2] / c(x, x) pierden etiquetas", {
   # defecto conocido: D19 (cambia en Fase 2)
-  out <- rev_niveles(haven::labelled(c(2, 3, 4, 5), c(a = 2, b = 3, c = 4, d = 5)))
+  out <- rev_niveles(haven::labelled(
+    c(2, 3, 4, 5),
+    c(a = 2, b = 3, c = 4, d = 5)
+  ))
 
   expect_identical(class(out), "haven_labelled")
   expect_null(attributes(out[1:2]))
@@ -278,7 +323,10 @@ test_that("RULE-031: fct_case_when ordena niveles según los lados derechos y ag
   expect_identical(
     out,
     structure(
-      factor(c("Norte", "Centro", "RM", "Sur", NA), levels = c("Norte", "Centro", "RM", "Sur")),
+      factor(
+        c("Norte", "Centro", "RM", "Sur", NA),
+        levels = c("Norte", "Centro", "RM", "Sur")
+      ),
       label = "Zona"
     )
   )
@@ -310,7 +358,10 @@ test_that("RULE-059: rec_ortografia corrige con distancia <= 2 y deja palabras s
 
 test_that("RULE-059: rec_ortografia con diccionario propio prefiere la primera palabra", {
   expect_identical(
-    rec_ortografia(c("cosa", "caza", "zzzzzz"), sorted_words = c("casa", "caza")),
+    rec_ortografia(
+      c("cosa", "caza", "zzzzzz"),
+      sorted_words = c("casa", "caza")
+    ),
     c("casa", "caza", "zzzzzz")
   )
   expect_identical(rec_ortografia(character(0)), character(0))
@@ -325,7 +376,12 @@ sin_warning_locale <- function(expr) {
   withCallingHandlers(
     expr,
     warning = function(w) {
-      if (grepl("unable to translate|invalid UTF-8|native encoding", conditionMessage(w))) {
+      if (
+        grepl(
+          "unable to translate|invalid UTF-8|native encoding",
+          conditionMessage(w)
+        )
+      ) {
         invokeRestart("muffleWarning")
       }
     }
@@ -334,7 +390,10 @@ sin_warning_locale <- function(expr) {
 
 test_that("RULE-032: varnames_to_label exige al menos una columna que calce", {
   expect_error(
-    sin_warning_locale(varnames_to_label(data.frame(a = 1), pattern_detect = "zzz")),
+    sin_warning_locale(varnames_to_label(
+      data.frame(a = 1),
+      pattern_detect = "zzz"
+    )),
     "sum(var_detect_l) > 0 is not TRUE",
     fixed = TRUE
   )
@@ -367,7 +426,11 @@ test_that("D16: varnames_to_label con nombres acentuados en UTF-8 no emite warni
   skip_if_not(l10n_info()[["UTF-8"]], "D16: requiere locale UTF-8")
 
   expect_no_warning(
-    out <- varnames_to_label(df_acentos, pattern_detect = " \\d$", var_prefix = "p")
+    out <- varnames_to_label(
+      df_acentos,
+      pattern_detect = " \\d$",
+      var_prefix = "p"
+    )
   )
   expect_identical(names(out), c("p_1", "p_2", "opinion"))
 })
@@ -390,7 +453,12 @@ test_that("D16: varnames_to_label con nombres acentuados da los mismos nombres y
 
 test_that("RULE-032: varnames_to_label con pattern_extract distinto de pattern_detect", {
   out <- sin_warning_locale(varnames_to_label(
-    data.frame(`first variable 1` = 1, `second variable 2` = 2, var_1 = 3L, check.names = FALSE),
+    data.frame(
+      `first variable 1` = 1,
+      `second variable 2` = 2,
+      var_1 = 3L,
+      check.names = FALSE
+    ),
     pattern_detect = " \\d$",
     pattern_extract = "\\d$",
     var_prefix = "p"

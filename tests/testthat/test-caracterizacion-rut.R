@@ -27,7 +27,10 @@ test_that("RULE-033: edad_rut divide los días por 365,25 (caso borde)", {
 })
 
 test_that("RULE-033: edad_rut con todos los RUT NA devuelve NA del mismo largo", {
-  expect_identical(edad_rut(c(NA, NA), as.Date("2024-01-31")), c(NA_integer_, NA_integer_))
+  expect_identical(
+    edad_rut(c(NA, NA), as.Date("2024-01-31")),
+    c(NA_integer_, NA_integer_)
+  )
   expect_identical(edad_rut(NA, as.Date(NA)), NA_integer_)
 })
 
@@ -37,7 +40,10 @@ test_that("RULE-033: edad_rut acepta fecha_referencia por fila y recicla con war
     c(34L, 58L)
   )
   expect_warning(
-    out <- edad_rut(c(10000000, 10000000, 10000000), as.Date(c("2000-06-30", "2024-06-30"))),
+    out <- edad_rut(
+      c(10000000, 10000000, 10000000),
+      as.Date(c("2000-06-30", "2024-06-30"))
+    ),
     "Recycling fecha_referencia",
     fixed = TRUE
   )
@@ -70,7 +76,10 @@ test_that("RULE-034: rut_informacion hace POST JSON al Registro Civil y devuelve
     fixed = TRUE
   )
 
-  expect_identical(out, list(rut = "11111111-1", nombre = "PERSONA FICTICIA", edad = 40L))
+  expect_identical(
+    out,
+    list(rut = "11111111-1", nombre = "PERSONA FICTICIA", edad = 40L)
+  )
   expect_length(pedidos, 1)
   expect_identical(
     pedidos[[1]]$url,

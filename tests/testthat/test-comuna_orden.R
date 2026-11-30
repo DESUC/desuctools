@@ -59,10 +59,18 @@ test_that("comuna_orden funciona sin adjuntar desuctools", {
     # cuelgan de pkg_env (los de los tests siguientes) perderían stats,
     # utils, etc. Al salir se adjunta una copia y pkg_env vuelve a apuntar
     # al resto de la ruta de búsqueda.
-    on.exit({
-      attach(pkg_env, pos = pkg_pos, name = "package:desuctools", warn.conflicts = FALSE)
-      parent.env(pkg_env) <- parent.env(as.environment("package:desuctools"))
-    }, add = TRUE)
+    on.exit(
+      {
+        attach(
+          pkg_env,
+          pos = pkg_pos,
+          name = "package:desuctools",
+          warn.conflicts = FALSE
+        )
+        parent.env(pkg_env) <- parent.env(as.environment("package:desuctools"))
+      },
+      add = TRUE
+    )
   }
 
   expect_equal(

@@ -31,9 +31,9 @@ svy_diseno <- survey::svydesign(ids = ~1, weights = ~w, data = svy_datos)
 
 # test -------------------------------------------------------------------------
 tab <- svy_tabla_vars_segmentos(
-    svy_diseno,
-    .vars = c(p1, p2, nota),
-    .segmentos = g,
-    miss = c(9, 99)
-  )
+  svy_diseno,
+  .vars = c(p1, p2, nota),
+  .segmentos = g,
+  miss = c(9, 99)
+)
 expect_snapshot_value(tab, style = "serialize", tolerance = 1e-10)

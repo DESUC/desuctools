@@ -2,10 +2,22 @@
 # R/comuna_orden.R). Fijan el comportamiento ACTUAL (legacy).
 
 regiones_norte_sur <- c(
-  "Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama",
-  "Coquimbo", "Valparaíso", "Metropolitana", "O'Higgins", "Maule",
-  "Ñuble", "Biobío", "La Araucanía", "Los Ríos",
-  "Los Lagos", "Aysén", "Magallanes"
+  "Arica y Parinacota",
+  "Tarapacá",
+  "Antofagasta",
+  "Atacama",
+  "Coquimbo",
+  "Valparaíso",
+  "Metropolitana",
+  "O'Higgins",
+  "Maule",
+  "Ñuble",
+  "Biobío",
+  "La Araucanía",
+  "Los Ríos",
+  "Los Lagos",
+  "Aysén",
+  "Magallanes"
 )
 
 # region_orden ------------------------------------------------------------
@@ -28,7 +40,10 @@ test_that("RULE-043: region_orden(as.factor = FALSE) da labelled y conserva el 1
   expect_identical(as.numeric(unclass(out)), c(1, 17))
   expect_identical(
     attr(out, "labels"),
-    stats::setNames(c(15, 1:5, 13, 6, 7, 16, 8, 9, 14, 10:12), regiones_norte_sur)
+    stats::setNames(
+      c(15, 1:5, 13, 6, 7, 16, 8, 9, 14, 10:12),
+      regiones_norte_sur
+    )
   )
   expect_identical(attr(out, "label"), "Región")
 })

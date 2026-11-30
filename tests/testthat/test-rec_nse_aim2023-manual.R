@@ -111,8 +111,11 @@ test_that("NA y 99 en la primera posición no desplazan el resto (RULE-022)", {
   )
   expect_identical(
     as.character(obtenido),
-    c(NA, as.character(rec_nse_aim2023(1, 9, 1, factor = TRUE)),
-      as.character(rec_nse_aim2023(3, 7, 1, factor = TRUE)))
+    c(
+      NA,
+      as.character(rec_nse_aim2023(1, 9, 1, factor = TRUE)),
+      as.character(rec_nse_aim2023(3, 7, 1, factor = TRUE))
+    )
   )
 
   obtenido_99 <- rec_nse_aim2023(c(10, 99, 10), c(9, 9, 99), c(7, 7, 7))
@@ -129,7 +132,9 @@ test_that("cada fila recibe el GSE de su propia combinación (propiedad)", {
   vectorial <- rec_nse_aim2023(edu, ocu, ing, factor = TRUE)
   fila_a_fila <- vapply(
     seq_len(n),
-    function(i) as.character(rec_nse_aim2023(edu[i], ocu[i], ing[i], factor = TRUE)),
+    function(i) {
+      as.character(rec_nse_aim2023(edu[i], ocu[i], ing[i], factor = TRUE))
+    },
     character(1)
   )
   expect_identical(as.character(vectorial), fila_a_fila)

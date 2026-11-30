@@ -18,18 +18,34 @@ test_that("RULE-040: alch_get_survey_responses exige credenciales no vacías", {
     fixed = TRUE
   )
   expect_error(
-    alch_get_survey_contacts(api_token = "test-token", api_token_secret = "", survey_id = 1, campaign_id = 2),
+    alch_get_survey_contacts(
+      api_token = "test-token",
+      api_token_secret = "",
+      survey_id = 1,
+      campaign_id = 2
+    ),
     "'api_token' y 'api_token_secret' no pueden estar vac",
     fixed = TRUE
   )
 })
 
 test_that("RULE-040: alch_* validan IDs numéricos de largo 1", {
-  withr::local_envvar(ALCHEMER_API_KEY = "test-token", ALCHEMER_API_SECRET = "test-secret")
+  withr::local_envvar(
+    ALCHEMER_API_KEY = "test-token",
+    ALCHEMER_API_SECRET = "test-secret"
+  )
   httr2::local_mocked_responses(function(req) stop("no debe llamar a la red"))
 
-  expect_error(alch_get_survey_responses(survey_id = "123"), "'survey_id' debe ser un", fixed = TRUE)
-  expect_error(alch_get_survey_responses(survey_id = c(1, 2)), "'survey_id' debe ser un", fixed = TRUE)
+  expect_error(
+    alch_get_survey_responses(survey_id = "123"),
+    "'survey_id' debe ser un",
+    fixed = TRUE
+  )
+  expect_error(
+    alch_get_survey_responses(survey_id = c(1, 2)),
+    "'survey_id' debe ser un",
+    fixed = TRUE
+  )
   expect_error(
     alch_get_survey_contacts(survey_id = 1, campaign_id = "2"),
     "'campaign_id' debe ser un",
@@ -38,13 +54,32 @@ test_that("RULE-040: alch_* validan IDs numéricos de largo 1", {
 })
 
 test_that("RULE-040: alch_* validan results_per_page y page", {
-  withr::local_envvar(ALCHEMER_API_KEY = "test-token", ALCHEMER_API_SECRET = "test-secret")
+  withr::local_envvar(
+    ALCHEMER_API_KEY = "test-token",
+    ALCHEMER_API_SECRET = "test-secret"
+  )
   httr2::local_mocked_responses(function(req) stop("no debe llamar a la red"))
 
-  expect_error(alch_get_survey_responses(survey_id = 1, results_per_page = 600), "entre 1 y 500.", fixed = TRUE)
-  expect_error(alch_get_survey_responses(survey_id = 1, results_per_page = 0), "entre 1 y 500.", fixed = TRUE)
-  expect_error(alch_get_survey_responses(survey_id = 1, page = 0), "'page' debe ser la cadena \"all\"", fixed = TRUE)
-  expect_error(alch_get_survey_responses(survey_id = 1, page = "todas"), "'page' debe ser la cadena \"all\"", fixed = TRUE)
+  expect_error(
+    alch_get_survey_responses(survey_id = 1, results_per_page = 600),
+    "entre 1 y 500.",
+    fixed = TRUE
+  )
+  expect_error(
+    alch_get_survey_responses(survey_id = 1, results_per_page = 0),
+    "entre 1 y 500.",
+    fixed = TRUE
+  )
+  expect_error(
+    alch_get_survey_responses(survey_id = 1, page = 0),
+    "'page' debe ser la cadena \"all\"",
+    fixed = TRUE
+  )
+  expect_error(
+    alch_get_survey_responses(survey_id = 1, page = "todas"),
+    "'page' debe ser la cadena \"all\"",
+    fixed = TRUE
+  )
 })
 
 # Alchemer: respuestas simuladas ------------------------------------------
@@ -54,7 +89,11 @@ alch_respuesta <- function(total_count, total_pages, por_pagina = 2) {
   mock <- function(req) {
     urls <<- c(urls, req$url)
     page <- as.integer(httr2::url_parse(req$url)$query$page)
-    n <- if (total_count == 0) 0 else min(por_pagina, total_count - (page - 1) * por_pagina)
+    n <- if (total_count == 0) {
+      0
+    } else {
+      min(por_pagina, total_count - (page - 1) * por_pagina)
+    }
     httr2::response_json(
       body = list(
         result_ok = TRUE,
@@ -62,7 +101,9 @@ alch_respuesta <- function(total_count, total_pages, por_pagina = 2) {
         page = page,
         total_pages = total_pages,
         results_per_page = por_pagina,
-        data = lapply(seq_len(n), function(i) list(id = (page - 1) * por_pagina + i))
+        data = lapply(seq_len(n), function(i) {
+          list(id = (page - 1) * por_pagina + i)
+        })
       )
     )
   }
@@ -70,7 +111,10 @@ alch_respuesta <- function(total_count, total_pages, por_pagina = 2) {
 }
 
 test_that("RULE-041: alch_get_survey_responses con page = 'all' concatena páginas y ajusta metadatos", {
-  withr::local_envvar(ALCHEMER_API_KEY = "test-token", ALCHEMER_API_SECRET = "test-secret")
+  withr::local_envvar(
+    ALCHEMER_API_KEY = "test-token",
+    ALCHEMER_API_SECRET = "test-secret"
+  )
   m <- alch_respuesta(total_count = 5, total_pages = 3)
   httr2::local_mocked_responses(m$mock)
 
@@ -123,7 +167,9 @@ test_that("RULE-041: total_count = 0 devuelve la primera página tal cual", {
 
 test_that("RULE-042: result_ok = FALSE solo se detecta con page = 'all'", {
   httr2::local_mocked_responses(function(req) {
-    httr2::response_json(body = list(result_ok = FALSE, message = "Invalid survey"))
+    httr2::response_json(
+      body = list(result_ok = FALSE, message = "Invalid survey")
+    )
   })
 
   expect_error(
@@ -132,7 +178,12 @@ test_that("RULE-042: result_ok = FALSE solo se detecta con page = 'all'", {
     fixed = TRUE
   )
   expect_identical(
-    alch_get_survey_responses("test-token", "test-secret", survey_id = 123, page = 1),
+    alch_get_survey_responses(
+      "test-token",
+      "test-secret",
+      survey_id = 123,
+      page = 1
+    ),
     list(result_ok = FALSE, message = "Invalid survey")
   )
 
@@ -155,16 +206,35 @@ test_that("alch_create_df arma tibble ancho con var<id>, metadatos y etiquetas s
         id = "1",
         status = "Complete",
         survey_data = list(
-          "2" = list(id = 2, type = "RADIO", question = "<b>Sexo</b>&nbsp;del  entrevistado", answer = "Mujer"),
-          "3" = list(id = 3, type = "TEXTBOX", question = "Edad &amp; a&lt;b&gt;", answer = "34")
+          "2" = list(
+            id = 2,
+            type = "RADIO",
+            question = "<b>Sexo</b>&nbsp;del  entrevistado",
+            answer = "Mujer"
+          ),
+          "3" = list(
+            id = 3,
+            type = "TEXTBOX",
+            question = "Edad &amp; a&lt;b&gt;",
+            answer = "34"
+          )
         )
       ),
       list(
         id = "2",
         status = "Partial",
         survey_data = list(
-          "2" = list(id = 2, type = "RADIO", question = "<b>Sexo</b>&nbsp;del  entrevistado", answer = "Hombre"),
-          "3" = list(id = 3, type = "TEXTBOX", question = "Edad &amp; a&lt;b&gt;")
+          "2" = list(
+            id = 2,
+            type = "RADIO",
+            question = "<b>Sexo</b>&nbsp;del  entrevistado",
+            answer = "Hombre"
+          ),
+          "3" = list(
+            id = 3,
+            type = "TEXTBOX",
+            question = "Edad &amp; a&lt;b&gt;"
+          )
         )
       )
     )
@@ -186,7 +256,10 @@ test_that("alch_create_df arma tibble ancho con var<id>, metadatos y etiquetas s
 # alch_read_spss ----------------------------------------------------------
 
 test_that("alch_read_spss descarga el zip (mode = 'wb'), lo descomprime y lee spss.sav", {
-  skip_if(Sys.which("zip") == "", "se necesita el binario 'zip' para armar el fixture")
+  skip_if(
+    Sys.which("zip") == "",
+    "se necesita el binario 'zip' para armar el fixture"
+  )
 
   dir_fixture <- withr::local_tempdir()
   zip_fixture <- file.path(dir_fixture, "export.zip")
@@ -194,7 +267,10 @@ test_that("alch_read_spss descarga el zip (mode = 'wb'), lo descomprime y lee sp
     data.frame(x = haven::labelled(c(1, 2), c(Si = 1, No = 2))),
     file.path(dir_fixture, "spss.sav")
   )
-  withr::with_dir(dir_fixture, utils::zip(zip_fixture, "spss.sav", flags = "-q"))
+  withr::with_dir(
+    dir_fixture,
+    utils::zip(zip_fixture, "spss.sav", flags = "-q")
+  )
 
   # alch_read_spss() descomprime en tempdir(); se limpia al terminar.
   withr::defer(unlink(file.path(tempdir(), "spss.sav")))
@@ -214,7 +290,10 @@ test_that("alch_read_spss descarga el zip (mode = 'wb'), lo descomprime y lee sp
   expect_identical(names(out), "x")
   expect_identical(as.numeric(unclass(out$x)), c(1, 2))
   expect_identical(attr(out$x, "labels"), c(Si = 1, No = 2))
-  expect_identical(llamadas, list(list(url = "https://example.invalid/export.zip", mode = "wb")))
+  expect_identical(
+    llamadas,
+    list(list(url = "https://example.invalid/export.zip", mode = "wb"))
+  )
 })
 
 # sg_date -----------------------------------------------------------------
@@ -232,7 +311,10 @@ test_that("RULE-035: sg_date con POSIXct en America/Santiago usa el offset de la
   )
   # Con POSIXct se ignora `hora`.
   expect_identical(
-    sg_date(as.POSIXct("2024-01-15 10:30:00", tz = "America/Santiago"), hora = "tarde"),
+    sg_date(
+      as.POSIXct("2024-01-15 10:30:00", tz = "America/Santiago"),
+      hora = "tarde"
+    ),
     "2024-01-15T10:30:00.0000000-03:00"
   )
 })
@@ -270,9 +352,21 @@ test_that("RULE-035: sg_date con Date usa el offset de hoy (Sys.time), no el de 
 
 test_that("RULE-035: sg_date valida date y hora", {
   # Mensajes con tilde: se compara solo la parte ASCII (D15).
-  expect_error(sg_date("2024-08-26"), "'date' debe ser un objeto de tipo Date o POSIXct.", fixed = TRUE)
-  expect_error(sg_date(as.Date("2024-08-26"), hora = "noche"), "'hora' debe ser 'ma", fixed = TRUE)
-  expect_error(sg_date(as.Date("2024-08-26"), hora = c("tarde", "tarde")), "'hora' debe ser 'ma", fixed = TRUE)
+  expect_error(
+    sg_date("2024-08-26"),
+    "'date' debe ser un objeto de tipo Date o POSIXct.",
+    fixed = TRUE
+  )
+  expect_error(
+    sg_date(as.Date("2024-08-26"), hora = "noche"),
+    "'hora' debe ser 'ma",
+    fixed = TRUE
+  )
+  expect_error(
+    sg_date(as.Date("2024-08-26"), hora = c("tarde", "tarde")),
+    "'hora' debe ser 'ma",
+    fixed = TRUE
+  )
 })
 
 # sg_get ------------------------------------------------------------------
@@ -298,7 +392,10 @@ test_that("RULE-036 RULE-037: sg_get arma URL, Accept y auth básica 'key/user:p
   expect_identical(sg_get_fake(), list(ok = TRUE))
   expect_length(pedidos, 1)
   req <- pedidos[[1]]
-  expect_identical(req$url, "https://api.dooblo.net/newapi/SimpleExport?surveyID=abc")
+  expect_identical(
+    req$url,
+    "https://api.dooblo.net/newapi/SimpleExport?surveyID=abc"
+  )
   expect_identical(req$headers$Accept, "application/json")
   expect_identical(req$headers$`Accept-Charset`, "utf-8")
   # Base64 de "test-key/test-user:test-pass" (credenciales falsas).
@@ -309,30 +406,53 @@ test_that("RULE-036 RULE-037: sg_get arma URL, Accept y auth básica 'key/user:p
 })
 
 test_that("RULE-036: sg_get valida type y acepta varios tipos válidos", {
-  expect_error(sg_get_fake(type = "text/html"), "\"type\" must be one of", fixed = TRUE)
+  expect_error(
+    sg_get_fake(type = "text/html"),
+    "\"type\" must be one of",
+    fixed = TRUE
+  )
 
   httr2::local_mocked_responses(function(req) {
-    httr2::response(headers = list(`Content-Type` = "text/csv"), body = charToRaw("a,b\n1,x\n"))
+    httr2::response(
+      headers = list(`Content-Type` = "text/csv"),
+      body = charToRaw("a,b\n1,x\n")
+    )
   })
   expect_identical(sg_get_fake(type = "text/csv"), data.frame(a = 1L, b = "x"))
 })
 
 test_that("RULE-037: sg_get informa la operación ante HTTP 401", {
-  httr2::local_mocked_responses(function(req) httr2::response(status_code = 401))
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(status_code = 401)
+  })
 
-  expect_error(sg_get_fake(), "SurveyToGo 'SimpleExport': HTTP 401", fixed = TRUE)
+  expect_error(
+    sg_get_fake(),
+    "SurveyToGo 'SimpleExport': HTTP 401",
+    fixed = TRUE
+  )
 })
 
 test_that("RULE-037: sg_get con octet-stream parsea JSON y con text/html avisa y devuelve NULL", {
   httr2::local_mocked_responses(function(req) {
-    httr2::response(headers = list(`Content-Type` = "application/octet-stream"), body = charToRaw('{"a":[1,2]}'))
+    httr2::response(
+      headers = list(`Content-Type` = "application/octet-stream"),
+      body = charToRaw('{"a":[1,2]}')
+    )
   })
   expect_identical(sg_get_fake(), list(a = list(1L, 2L)))
 
   httr2::local_mocked_responses(function(req) {
-    httr2::response(headers = list(`Content-Type` = "text/html"), body = charToRaw("<p>x</p>"))
+    httr2::response(
+      headers = list(`Content-Type` = "text/html"),
+      body = charToRaw("<p>x</p>")
+    )
   })
-  expect_warning(out <- sg_get_fake(), "('text/html'); se devuelve NULL.", fixed = TRUE)
+  expect_warning(
+    out <- sg_get_fake(),
+    "('text/html'); se devuelve NULL.",
+    fixed = TRUE
+  )
   expect_null(out)
 })
 
@@ -345,7 +465,9 @@ test_that("RULE-039: sg_get_data divide 250 IDs en lotes 99/99/52 y aplana Subje
     ids_pedidos <<- c(ids_pedidos, ids)
     primero <- strsplit(ids, ",", fixed = TRUE)[[1]][1]
     httr2::response_json(
-      body = list(Subjects = list(list(SubjectID = primero), list(SubjectID = "x")))
+      body = list(
+        Subjects = list(list(SubjectID = primero), list(SubjectID = "x"))
+      )
     )
   })
 
@@ -400,12 +522,21 @@ test_that("RULE-039: sg_get_data pasa argumentos extra al query", {
     pass = "test-pass"
   )
 
-  expect_identical(urls, "https://api.dooblo.net/newapi/SimpleExport?subjectIDs=5%2C6&surveyID=abc")
+  expect_identical(
+    urls,
+    "https://api.dooblo.net/newapi/SimpleExport?subjectIDs=5%2C6&surveyID=abc"
+  )
 })
 
 test_that("RULE-039: sg_get_data rechaza operaciones no soportadas y falla con dos operaciones", {
   expect_error(
-    sg_get_data(api_operation = "Surveys", interview_ids = 1, api_key = "k", user = "u", pass = "p"),
+    sg_get_data(
+      api_operation = "Surveys",
+      interview_ids = 1,
+      api_key = "k",
+      user = "u",
+      pass = "p"
+    ),
     "\"api_operation\" must be one of",
     fixed = TRUE
   )

@@ -34,7 +34,16 @@ test_that("RULE-046 D06: edu_fct_educacion_especial(c(211, 214, 216, 110, NA)) d
 })
 
 test_that("RULE-046: 214 tiene prioridad, 211:299 es especial y lo demás es No (NA incluido)", {
-  x <- sin_deprecacion(edu_fct_educacion_especial(c(214, 211, 250, 299, 300, 210, 0, NA)))
+  x <- sin_deprecacion(edu_fct_educacion_especial(c(
+    214,
+    211,
+    250,
+    299,
+    300,
+    210,
+    0,
+    NA
+  )))
 
   # NA se clasifica como "No" (comportamiento actual, ver pregunta SME RULE-046).
   expect_identical(as.integer(x), c(2L, 1L, 1L, 1L, 3L, 3L, 3L, 3L))
@@ -50,9 +59,50 @@ test_that("RULE-046: edu_fct_educacion_especial con vector vacío da factor vac�
 # edu_fct_cod_ense --------------------------------------------------------
 
 codigos_cod_ense <- c(
-  0, 10, 110, 160, 161, 163, 165, 167, 211, 212, 213, 214, 215, 216, 217,
-  218, 219, 299, 310, 360, 361, 362, 363, 410, 460, 461, 463, 510, 560, 561,
-  563, 610, 660, 661, 663, 710, 760, 761, 763, 810, 860, 863, 910, 963
+  0,
+  10,
+  110,
+  160,
+  161,
+  163,
+  165,
+  167,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  299,
+  310,
+  360,
+  361,
+  362,
+  363,
+  410,
+  460,
+  461,
+  463,
+  510,
+  560,
+  561,
+  563,
+  610,
+  660,
+  661,
+  663,
+  710,
+  760,
+  761,
+  763,
+  810,
+  860,
+  863,
+  910,
+  963
 )
 
 test_that("RULE-045: edu_fct_cod_ense fusiona 460/461, 560/561, 660/661 y 760/761 en 40 niveles", {
@@ -76,7 +126,10 @@ test_that("RULE-045: edu_fct_cod_ense fusiona 460/461, 560/561, 660/661 y 760/76
 # funciones edu_* no lo sufren porque usan `labels = c(...)` sin nombres.
 # Por eso las aserciones sobre el texto de las etiquetas exigen UTF-8.
 skip_si_no_utf8 <- function() {
-  skip_if_not(l10n_info()[["UTF-8"]], "D15/D16: etiquetas de edu_fct_cod_ense dependen del locale")
+  skip_if_not(
+    l10n_info()[["UTF-8"]],
+    "D15/D16: etiquetas de edu_fct_cod_ense dependen del locale"
+  )
 }
 
 test_that("RULE-045: códigos fusionados comparten la misma etiqueta de texto", {
@@ -119,7 +172,11 @@ test_that("RULE-045: tabla completa código -> etiqueta de edu_fct_cod_ense", {
   f <- edu_fct_cod_ense(codigos_cod_ense)
 
   expect_snapshot_value(
-    list(codigo = codigos_cod_ense, etiqueta = as.character(f), niveles = levels(f)),
+    list(
+      codigo = codigos_cod_ense,
+      etiqueta = as.character(f),
+      niveles = levels(f)
+    ),
     style = "serialize"
   )
 })
@@ -160,7 +217,15 @@ test_that("RULE-048: edu_fct_cod_depe2 mapea 1:5 y 5 es SLE", {
 
   expect_identical(
     as.character(f),
-    c("Municipal", "Subvencionado", "Part. Pagado", "Adm. Delegada", "SLE", NA, NA)
+    c(
+      "Municipal",
+      "Subvencionado",
+      "Part. Pagado",
+      "Adm. Delegada",
+      "SLE",
+      NA,
+      NA
+    )
   )
   expect_identical(
     attr(f, "label"),
@@ -210,7 +275,15 @@ test_that("RULE-047: edu_es_educacion_adulto da FALSE con NA y acepta listas", {
 })
 
 test_that("RULE-047: edu_es_educacion_adulto falla con character o decimales, y usa el código interno del factor", {
-  expect_error(edu_es_educacion_adulto("160"), "invalid format '%04d'", fixed = TRUE)
-  expect_error(edu_es_educacion_adulto(160.5), "invalid format '%04d'", fixed = TRUE)
+  expect_error(
+    edu_es_educacion_adulto("160"),
+    "invalid format '%04d'",
+    fixed = TRUE
+  )
+  expect_error(
+    edu_es_educacion_adulto(160.5),
+    "invalid format '%04d'",
+    fixed = TRUE
+  )
   expect_identical(edu_es_educacion_adulto(factor(160)), FALSE)
 })

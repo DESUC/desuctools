@@ -20,7 +20,12 @@ test_that("RULE-055: frq_trunc cuenta valores y etiquetas, con NA al final y eti
     out,
     data.frame(
       val = c(1, 2, 3, NA),
-      label = c("Una etiqueta muy larga que supera el ancho perm...", "Dos", "Tres", NA),
+      label = c(
+        "Una etiqueta muy larga que supera el ancho perm...",
+        "Dos",
+        "Tres",
+        NA
+      ),
       frq = c(2L, 1L, 0L, 1L),
       raw.prc = c(50, 25, 0, 25),
       cum.prc = c(50, 75, 75, NA)
@@ -36,7 +41,11 @@ test_that("RULE-055: frq_trunc sin etiquetas y con width propio", {
   expect_equal(out$raw.prc, c(33.33, 66.67, 0))
   expect_equal(out$cum.prc, c(33.33, 100, NA))
 
-  out_w <- frq_trunc(haven::labelled(1, c(Abcdefghij = 1)), width = 6, ellipsis = "~")
+  out_w <- frq_trunc(
+    haven::labelled(1, c(Abcdefghij = 1)),
+    width = 6,
+    ellipsis = "~"
+  )
   expect_identical(out_w$label, c("Abcde~", NA))
 })
 
@@ -59,7 +68,12 @@ test_that("RULE-057: kable_desuc HTML usa 1 decimal, ',' decimal, '.' de miles y
 test_that("RULE-057: kable_desuc LaTeX con booktabs, caption y hold_position", {
   withr::local_options(knitr.table.format = "latex")
 
-  out <- kable_desuc(df_kable, caption = "Tabla de prueba", digits = 2, font_size = 10)
+  out <- kable_desuc(
+    df_kable,
+    caption = "Tabla de prueba",
+    digits = 2,
+    font_size = 10
+  )
 
   expect_match(out, "\\begin{table}[!h]", fixed = TRUE)
   expect_match(out, "\\toprule", fixed = TRUE)
@@ -87,7 +101,10 @@ test_that("RULE-056: tabla_columnas reparte filas + total en 2 columnas cuando c
 test_that("RULE-056: tabla_columnas falla si nrow + 1 no es divisible por ncols", {
   # defecto conocido: RULE-056 tabla_columnas crash (cambia en Fase 4)
   expect_error(
-    suppressMessages(tabla_columnas(data.frame(a = letters[1:10], n = 1:10), ncols = 2)),
+    suppressMessages(tabla_columnas(
+      data.frame(a = letters[1:10], n = 1:10),
+      ncols = 2
+    )),
     "Can't recycle"
   )
 })
@@ -141,7 +158,11 @@ test_that("RULE-060: include_graphics2 fuera de LaTeX inserta la figura tal cual
     out,
     structure("x.gif", class = c("knit_image_paths", "knit_asis"))
   )
-  expect_error(include_graphics2("no-existe.gif"), "Cannot find the file", fixed = TRUE)
+  expect_error(
+    include_graphics2("no-existe.gif"),
+    "Cannot find the file",
+    fixed = TRUE
+  )
 })
 
 test_that("RULE-060: include_graphics2 en LaTeX usa handler sin alt_path", {
@@ -169,7 +190,11 @@ test_that("RULE-060: include_graphics2 en LaTeX usa alt_path y rechaza alternati
     include_graphics2("x.gif", alt_path = "x.png"),
     structure("x.png", class = c("knit_image_paths", "knit_asis"))
   )
-  expect_error(include_graphics2("x.gif", alt_path = "y.svg"), "is not TRUE", fixed = TRUE)
+  expect_error(
+    include_graphics2("x.gif", alt_path = "y.svg"),
+    "is not TRUE",
+    fixed = TRUE
+  )
 })
 
 test_that("RULE-060: include_graphics2 en LaTeX acepta 'Svg' (mayúscula mixta) como válida", {
@@ -191,7 +216,11 @@ test_that("RULE-061: include_graphics2 en LaTeX descarga alt_path remoto a downl
   local_mocked_bindings(
     current_input = function(...) "informe.Rmd",
     download.file = function(url, destfile, ...) {
-      llamadas[[length(llamadas) + 1]] <<- list(url = url, destfile = destfile, args = list(...))
+      llamadas[[length(llamadas) + 1]] <<- list(
+        url = url,
+        destfile = destfile,
+        args = list(...)
+      )
       file.create(destfile)
       0L
     }
@@ -201,12 +230,18 @@ test_that("RULE-061: include_graphics2 en LaTeX descarga alt_path remoto a downl
 
   expect_identical(
     out,
-    structure("downloadFigs4latex_informe/fig1.png", class = c("knit_image_paths", "knit_asis"))
+    structure(
+      "downloadFigs4latex_informe/fig1.png",
+      class = c("knit_image_paths", "knit_asis")
+    )
   )
   expect_true(dir.exists("downloadFigs4latex_informe"))
   expect_length(llamadas, 1)
   expect_identical(llamadas[[1]]$url, "https://example.invalid/a.png")
-  expect_identical(llamadas[[1]]$destfile, "downloadFigs4latex_informe/fig1.png")
+  expect_identical(
+    llamadas[[1]]$destfile,
+    "downloadFigs4latex_informe/fig1.png"
+  )
   # Sin mode = "wb" (comportamiento actual, ver RULE-061).
   expect_identical(llamadas[[1]]$args, list())
 })
@@ -233,7 +268,12 @@ test_that("RULE-058: gg_bar_3_niveles_stack valida columnas y niveles", {
 })
 
 test_that("RULE-058: gg_bar_3_niveles_stack arma barras, etiquetas abs(round(prop*100)) y missing aparte", {
-  g <- gg_bar_3_niveles_stack(df_chart, missing = "ns", title = "T", font_family = NULL)
+  g <- gg_bar_3_niveles_stack(
+    df_chart,
+    missing = "ns",
+    title = "T",
+    font_family = NULL
+  )
   expect_s3_class(g, "ggplot")
 
   b <- ggplot2::ggplot_build(g)
@@ -245,7 +285,10 @@ test_that("RULE-058: gg_bar_3_niveles_stack arma barras, etiquetas abs(round(pro
   expect_identical(barras$fill, rep(c("#ec363e", "#dba008", "#0b5ed6"), 2))
 
   etiquetas <- b$data[[3]]
-  expect_identical(as.character(etiquetas$label), c("10", "30", "40", "30", "10", "40"))
+  expect_identical(
+    as.character(etiquetas$label),
+    c("10", "30", "40", "30", "10", "40")
+  )
 
   ns <- b$data[[4]]
   expect_identical(as.character(ns$label), c("10", "5"))
