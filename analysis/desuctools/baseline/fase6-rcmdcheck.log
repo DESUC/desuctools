@@ -1,0 +1,101 @@
+* using log directory ‘/private/tmp/claude-501/-Users-caayala-DESUC-Dropbox-Cristian-Ayala-Apps-GitHub-desuctools/7c174c30-5d1f-48d3-b734-a83ebd62ed76/scratchpad/out/f6-check/desuctools.Rcheck’
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* R was compiled by
+    Apple clang version 17.0.0 (clang-1700.3.19.1)
+    GNU Fortran (GCC) 14.2.0
+* running under: macOS Golden Gate 27.2.1
+* using session charset: UTF-8
+* current time: 2026-11-26 22:51:10 UTC
+* using options ‘--no-manual --as-cran’
+* checking for file ‘desuctools/DESCRIPTION’ ... OK
+* checking extension type ... Package
+* this is package ‘desuctools’ version ‘0.2.0.9006’
+* package encoding: UTF-8
+* checking CRAN incoming feasibility ... [3s/24s] NOTE
+Maintainer: ‘Cristián Ayala <caayala@uc.cl>’
+
+New submission
+
+Version contains large components (0.2.0.9006)
+
+Found the following (possibly) invalid URLs:
+  URL: http://bit.ly/include_graphics2 (moved to https://yongfu.name/linguisticsdown/articles/include_graphics_wrapper.html)
+    From: man/include_graphics2.Rd
+    Status: 301
+    Message: Moved Permanently
+  URL: http://sociologia.uc.cl/desuc (moved to https://blog.desuc.cl/)
+    From: README.md
+    Status: 301
+    Message: Moved Permanently
+  URL: https://app.alchemer.com/
+    From: man/alch_read_spss.Rd
+    Status: 202
+    Message: Accepted
+  URL: https://desuc.github.io/desuctools (moved to https://blog.desuc.cl/desuctools/)
+    From: DESCRIPTION
+    Status: 301
+    Message: Moved Permanently
+  URL: https://support.dooblo.net/hc/en-us/articles/208294645-How-To-Use-The-SurveyToGo-REST-API
+    From: NEWS.md
+    Status: 530
+For content that is 'Moved Permanently', please change http to https,
+add trailing slashes, or replace the old by the new URL.
+
+The Title field should be in title case. Current version is:
+  ‘Funciones para trabajo en DESUC’
+In title case that is:
+  ‘Funciones Para Trabajo en DESUC’
+* checking package namespace information ... OK
+* checking package dependencies ... OK
+* checking if this is a source package ... OK
+* checking if there is a namespace ... OK
+* checking for executable files ... OK
+* checking for hidden files and directories ... OK
+* checking for portable file names ... OK
+* checking for sufficient/correct file permissions ... OK
+* checking whether package ‘desuctools’ can be installed ... OK
+* checking installed package size ... OK
+* checking package directory ... OK
+* checking for future file timestamps ... OK
+* checking DESCRIPTION meta-information ... OK
+* checking top-level files ... NOTE
+Non-standard file/directory found at top level:
+  ‘UPLIFT_NOTES.md’
+* checking for left-over files ... OK
+* checking index information ... OK
+* checking package subdirectories ... OK
+* checking code files for non-ASCII characters ... OK
+* checking R files for syntax errors ... OK
+* checking whether the package can be loaded ... OK
+* checking whether the package can be loaded with stated dependencies ... OK
+* checking whether the package can be unloaded cleanly ... OK
+* checking whether the namespace can be loaded with stated dependencies ... OK
+* checking whether the namespace can be unloaded cleanly ... OK
+* checking use of S3 registration ... OK
+* checking dependencies in R code ... OK
+* checking S3 generic/method consistency ... OK
+* checking replacement functions ... OK
+* checking foreign function calls ... OK
+* checking R code for possible problems ... OK
+* checking Rd files ... OK
+* checking Rd metadata ... OK
+* checking Rd line widths ... OK
+* checking Rd cross-references ... OK
+* checking for missing documentation entries ... OK
+* checking for code/documentation mismatches ... OK
+* checking Rd \usage sections ... OK
+* checking Rd contents ... OK
+* checking for unstated dependencies in examples ... OK
+* checking contents of ‘data’ directory ... OK
+* checking data for non-ASCII characters ... OK
+* checking LazyData ... OK
+* checking data for ASCII and uncompressed saves ... OK
+* checking examples ... OK
+* checking for unstated dependencies in ‘tests’ ... OK
+* checking tests ... OK
+  Running ‘testthat.R’
+* checking for non-standard things in the check directory ... OK
+* checking for detritus in the temp directory ... OK
+* DONE
+Status: 2 NOTEs

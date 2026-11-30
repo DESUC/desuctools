@@ -1,0 +1,684 @@
+{
+ "system": "desuctools",
+ "root": {
+  "id": "sys",
+  "name": "desuctools",
+  "kind": "system",
+  "children": [
+   {
+    "id": "dom:tabulacin",
+    "name": "Tabulación",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "tablas_output",
+      "name": "tablas_output.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 277,
+      "file": "R/tablas_output.R",
+      "description": "El módulo `tablas_output` (`R/tablas_output.R`, 277 líneas efectivas) genera tablas de resultados para el análisis de encuestas en DESUC: número de casos y proporción por categoría de respuesta, con ponderador opcional y porcentaje válido que excluye las categorías perdidas. Es punto de entrada y exporta `tabla_categorias`, `tabla_vars_segmentos` y `tabla_vars_segmentos.data.frame`. Despacha hacia `tablas_survey` y, a su vez, `tablas_survey` lo llama. El extracto cubre solo 150 de 514 líneas, por lo que la lógica de segmentos no se describe."
+     },
+     {
+      "id": "tablas_survey",
+      "name": "tablas_survey.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 193,
+      "file": "R/tablas_survey.R",
+      "description": "El módulo `tablas_survey` (`R/tablas_survey.R`, 193 líneas de código) arma tablas para el análisis de encuestas con diseño complejo. Para cada variable entrega frecuencias y proporciones con intervalos de confianza por segmento, o medias si la variable es numérica, y puede excluir del denominador las categorías indicadas en `miss`. Es punto de entrada y exporta `svy_diff_sig`, `svy_tabla_vars_segmentos`, `tabla_vars_segmentos.survey.design2` y `tabla_vars_segmentos.tbl_svy`. Según CONNECTIONS, `tablas_output` lo invoca por despacho y el módulo también llama a `tablas_output`."
+     },
+     {
+      "id": "helpers_moe",
+      "name": "helpers_moe.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 86,
+      "file": "R/helpers_moe.R",
+      "description": "`helpers_moe` (`R/helpers_moe.R`, 86 líneas) calcula márgenes de error para estimaciones de encuestas. `moe_mean` lo hace para medias y `moe_prop` para proporciones con aproximación Wald, usando p = 0.5 como peor caso si falta p. Ambas usan confianza 0.95 por defecto, aceptan efecto de diseño y aplican corrección por población finita con `.moefpc`; `.zcrit` da el valor crítico normal. `moe` despacha entre ambas. Ningún otro nodo del paquete lo llama ni es llamado por él, y no es punto de entrada."
+     }
+    ]
+   },
+   {
+    "id": "dom:recodificacin",
+    "name": "Recodificación",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "rec_variables",
+      "name": "rec_variables.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 52,
+      "file": "R/rec_variables.R",
+      "description": "El módulo `rec_variables` (`R/rec_variables.R`, 52 líneas de código) recodifica variables de encuestas para análisis. `rec_cat_5a3` reduce escalas likert de 5 niveles a 3 y `rec_cat_7a3` reduce notas de 7 niveles a 3. Ambas asignan 9 a los demás valores y mantienen los NA. Las dos funciones exportadas delegan en `rec_cat`, que aplica las reglas mediante `rec_num` y devuelve un objeto `haven::labelled` con etiquetas. La sección CONNECTIONS del paquete está vacía, por lo que no documenta qué nodos lo llaman, leen o escriben."
+     },
+     {
+      "id": "rec_labelled",
+      "name": "rec_labelled.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 27,
+      "file": "R/rec_labelled.R",
+      "description": "El nodo `rec_labelled` es un módulo en `R/rec_labelled.R` con 27 líneas de código. Exporta la función `rec_labelled`, que recodifica variables etiquetadas de encuestas. Agrupa las categorías de un vector `labelled_haven` según una lista `ls_niveles` con formato \"val_final-Etiqueta = val_inicial\". Devuelve un nuevo vector etiquetado que conserva la etiqueta de la variable. Internamente usa `purrr::map_chr`, `forcats::fct_recode`, `stringr::str_match` y `labelled::labelled`. Es punto de entrada, pero CONNECTIONS está vacío, así que el packet no permite indicar qué nodos lo llaman ni qué lee o escribe."
+     },
+     {
+      "id": "rec_codigos_aapor",
+      "name": "rec_codigos_aapor.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 25,
+      "file": "R/rec_codigos_aapor.R",
+      "description": "El módulo `rec_codigos_aapor` (archivo `R/rec_codigos_aapor.R`, 25 líneas efectivas) recodifica los códigos de disposición final de casos de una encuesta según AAPOR. Usa una tabla de códigos basada en Casen 2015 para clasificar cómo terminó cada caso en terreno. Su única función exportada, `rec_cdf`, agrupa cada código en categorías como \"I - Entrevistas Completas\", \"R - Rechazos\" o \"NE - No Elegible\" mediante `dplyr::case_when`. Devuelve un vector etiquetado con `haven::labelled`. El packet no lista conexiones, así que no se puede decir quién llama a este punto de entrada."
+     },
+     {
+      "id": "rec_nse_aim2023",
+      "name": "rec_nse_aim2023.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 114,
+      "file": "R/rec_nse_aim2023.R",
+      "description": "El módulo `rec_nse_aim2023` (`R/rec_nse_aim2023.R`, 114 líneas efectivas) clasifica el nivel socioeconómico (GSE) de hogares encuestados según la actualización AIM 2023, a partir de la educación y ocupación del jefe(a) de hogar y del tramo de ingreso (1-7, 99 = NS/NR), devolviendo E, D, C3, C2, C1b, C1a o AB. Valida rangos con `stop` y recodifica con `map_edu` y `map_ocu`. Es punto de entrada exportado. La sección CONNECTIONS del paquete está vacía, por lo que no se pueden documentar llamadas, lecturas ni escrituras hacia otros nodos."
+     },
+     {
+      "id": "rec_ortografia",
+      "name": "rec_ortografia.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 12,
+      "file": "R/rec_ortografia.R",
+      "description": "`rec_ortografia`, definido en `R/rec_ortografia.R` y exportado como punto de entrada, es un corrector ortográfico en español: para cada palabra calcula con `utils::adist` la distancia de edición contra `sorted_words` y devuelve la coincidencia más frecuente con distancia mínima, no mayor que 2; si no hay propuesta, conserva la palabra original. Aplica la corrección con `purrr::map_chr`. Su única conexión es la lectura de `ds:corpus_rae`, cuyas primeras 5000 palabras de `Orden` forman la lista de referencia por defecto. El extracto no detalla su uso en el análisis de encuestas."
+     },
+     {
+      "id": "fct_case_when",
+      "name": "fct_case_when.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 21,
+      "file": "R/fct_case_when.R",
+      "description": "`fct_case_when`, en `R/fct_case_when.R`, es un envoltorio de `dplyr::case_when` para recodificar variables de encuesta en categorías y devolver un factor cuyos niveles respetan el orden de las etiquetas indicadas, no el orden alfabético; el ejemplo agrupa `region` de `regiones_y_comunas` en macrozonas \"Norte\", \"Centro\", \"RM\" y \"Sur\". Acepta factores como lado derecho y permite asignar un atributo `label` al resultado. Según CONNECTIONS, ningún otro nodo del paquete lo llama ni es llamado por él: es una función exportada que los usuarios del paquete usan como punto de entrada."
+     },
+     {
+      "id": "rev_niveles",
+      "name": "rev_niveles.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 48,
+      "file": "R/rev_niveles.R",
+      "description": "El módulo `rev_niveles` (`R/rev_niveles.R`, 48 líneas de código) invierte el orden de las categorías de respuesta de una pregunta, completas o sólo dentro de un rango de valores. `rev_niveles.factor` reordena los niveles de un factor, todos o sólo los indicados en `niveles_inv`. `rev_niveles.haven_labelled` invierte valores y etiquetas dentro de `rango_inv`. `rev_niveles.numeric` reutiliza ese método y `rev_niveles.default` aplica `rev`. Es punto de entrada: ningún otro nodo del paquete lo llama ni es llamado por él, y los usuarios usan directamente sus funciones exportadas."
+     },
+     {
+      "id": "varnames_to_label",
+      "name": "varnames_to_label.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 29,
+      "file": "R/varnames_to_label.R",
+      "description": "`varnames_to_label`, definido en `R/varnames_to_label.R`, prepara bases de encuestas de DESUC cuyos nombres de columna traen la etiqueta completa de la pregunta. Con el regex `pattern_detect` extrae un nombre breve, opcionalmente vía `pattern_extract` y con prefijo `var_prefix`. Limpia nombres con `janitor::make_clean_names`, guarda el resto del texto en el atributo `label` y cambia la clase a `haven_labelled`. Es función exportada y punto de entrada; según CONNECTIONS, ningún otro nodo del paquete lo llama ni es llamado por él."
+     },
+     {
+      "id": "data-corpus_rae",
+      "name": "data-corpus_rae.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 1,
+      "file": "R/data-corpus_rae.R",
+      "description": "El nodo `data-corpus_rae` es un módulo de documentación (`R/data-corpus_rae.R`, 1 línea de código) que describe el conjunto de datos `corpus_rae`. Es un data.frame con 3 variables (`Orden`, `Frec.absoluta`, `Frec.normalizada`) con formas ortográficas y frecuencias del CREA escrito, versión 3.2, que reúne casi 140 000 documentos producidos entre 1975 y 2004. No tiene conexiones: ningún nodo lo llama ni es llamado por él, pues los usuarios del paquete lo usan directamente. El extracto no indica su uso en el análisis de encuestas."
+     }
+    ]
+   },
+   {
+    "id": "dom:helpers-de-variables",
+    "name": "Helpers de variables",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "helpers_variables",
+      "name": "helpers_variables.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 61,
+      "file": "R/helpers_variables.R",
+      "description": "`helpers_variables` (`R/helpers_variables.R`, 61 líneas de código) es un módulo de utilidades para preparar variables de encuestas. `shift_missing` corrige la no respuesta en preguntas múltiples y sucesivas, y trata 77, 88, 99 y `NA` como valores no válidos. `str_collapse` une los valores de una variable en un solo texto para mostrarlo en tablas. `str_entre` y `str_entre_parentesis` extraen texto de las etiquetas de variables para obtener el concepto preguntado. También exporta `digitos_entero`, `fct_reorder_cat` e `is_email`. Sus conexiones registran solo una llamada desde `graficos_output`, sin lecturas ni escrituras."
+     }
+    ]
+   },
+   {
+    "id": "dom:educacin-mineduc",
+    "name": "Educación MINEDUC",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "fct_educacion",
+      "name": "fct_educacion.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 170,
+      "file": "R/fct_educacion.R",
+      "description": "El módulo `fct_educacion` (`R/fct_educacion.R`, 170 líneas efectivas) recodifica los códigos de las bases de datos del Centro de Estudios MINEDUC, Chile, en factores etiquetados listos para el análisis. `edu_fct_cod_ense` convierte `COD_ENSE` en un factor de 44 niveles de enseñanza, `edu_fct_cod_ense2` agrupa `COD_ENSE2` en 8 niveles y `edu_fct_educacion_especial` distingue 3 niveles de Educación Especial. También exporta `edu_es_educacion_adulto`, `edu_fct_cod_depe2`, `edu_fct_cod_ense3`, `edu_fct_ens` y `edu_fct_rural_rbd`. Es un punto de entrada: no llama a ningún otro nodo del paquete y ninguno lo llama a él, porque los usuarios del paquete usan sus funciones exportadas directamente."
+     },
+     {
+      "id": "data-codigos_ensenanza",
+      "name": "data-codigos_ensenanza.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 1,
+      "file": "R/data-codigos_ensenanza.R",
+      "description": "El nodo `data-codigos_ensenanza`, definido en `R/data-codigos_ensenanza.R`, documenta el conjunto de datos `codigos_ensenanza`. Es un data.frame con 44 filas y 6 variables que describe y hace equivalentes los códigos de enseñanza que MINEDUC de Chile usa para clasificar escuelas. Para el análisis de encuestas de DESUC, sirve como tabla de referencia: agrupa `cod_ense` en `cod_ense2`, que distingue educación especial, y en `cod_ense3`, ambos con sus etiquetas. No tiene conexiones, porque ningún otro nodo del paquete lo llama ni es llamado por él. Los usuarios del paquete lo usan directamente."
+     }
+    ]
+   },
+   {
+    "id": "dom:geografa-chile",
+    "name": "Geografía Chile",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "region_orden",
+      "name": "region_orden.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 27,
+      "file": "R/region_orden.R",
+      "description": "`region_orden` es un módulo de `R/region_orden.R` que, en el análisis de encuestas, ordena un vector numérico con valores de 1 a 16 asociados a las 16 regiones de Chile según su posición geográfica de norte a sur. Con `as.factor` en TRUE devuelve un factor ordenado con los nombres de cada región; con FALSE crea una variable de clase `labelled` mediante `haven::labelled`. Es un punto de entrada exportado: ningún otro nodo del paquete lo llama ni es llamado por él, y lo usan directamente los usuarios del paquete."
+     },
+     {
+      "id": "comuna_orden",
+      "name": "comuna_orden.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 22,
+      "file": "R/comuna_orden.R",
+      "description": "`comuna_orden`, en `R/comuna_orden.R`, es una función exportada y punto de entrada que, en el análisis de encuestas, convierte códigos CUT comunales, numéricos o character con ceros a la izquierda, en nombres de comuna ordenados geográficamente de norte a sur. Por defecto devuelve un factor ordenado; con `as.factor = FALSE` entrega un vector `labelled` mediante `haven::labelled`. Emite un `warning` cuando un CUT no se reconoce y lo deja como `NA`. Solo lee `ds:regiones_y_comunas`, de donde toma las columnas `comuna18` y `comuna_nom`."
+     },
+     {
+      "id": "data-regiones_y_comunas",
+      "name": "data-regiones_y_comunas.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 1,
+      "file": "R/data-regiones_y_comunas.R",
+      "description": "El nodo `data-regiones_y_comunas` documenta el conjunto de datos `regiones_y_comunas`, una tabla de referencia de Chile con 346 filas y 19 variables que DESUC usa para codificar y segmentar territorialmente sus encuestas: códigos y nombres de regiones y comunas (incluido `comuna18`, posterior a la creación de Ñuble en 2018), `region_orden` de norte a sur, `gran_santiago`, `comuna_extrema` e indicadores de hogares como `hacinamiento` y `decil`. Según CONNECTIONS, ningún otro nodo del paquete lo llama ni es llamado por él; los usuarios del paquete lo usan directamente."
+     }
+    ]
+   },
+   {
+    "id": "dom:rut",
+    "name": "RUT",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "edad_rut",
+      "name": "edad_rut.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 33,
+      "file": "R/edad_rut.R",
+      "description": "El módulo `edad_rut` (`R/edad_rut.R`, 33 líneas efectivas) exporta la función `edad_rut`, que estima la edad de una persona a partir de su rut sin dígito verificador y de una `fecha_referencia`; en el análisis de encuestas permite aproximar la edad de los encuestados. Según su documentación, es solo una aproximación y puede ser inexacta para personas migrantes. Usa `lubridate::date_decimal` para estimar la fecha de nacimiento. Es punto de entrada: ningún otro nodo del paquete lo llama ni es llamado por él."
+     },
+     {
+      "id": "rut_informacion",
+      "name": "rut_informacion.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 17,
+      "file": "R/rut_informacion.R",
+      "description": "El módulo `rut_informacion`, definido en `R/rut_informacion.R` (17 líneas sin blancos ni comentarios) y exportado como punto de entrada, obtiene información personal asociada a un RUT de Chile, escrito sin puntos, con guión y dígito verificador, y la devuelve como una lista. Su única conexión es una lectura del servicio externo `servicios-prd.mercadopublico.cl`, en la ruta `/v1/registro-civil/informacionPersona`, mediante `httr2`. El extracto no muestra quién lo llama ni cómo se usa en el análisis de encuestas. Como `httr2::req_error` nunca marca error, las respuestas fallidas no detienen la ejecución."
+     }
+    ]
+   },
+   {
+    "id": "dom:clientes-api-encuestas",
+    "name": "Clientes API encuestas",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "alchemer_functions",
+      "name": "alchemer_functions.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 215,
+      "file": "R/alchemer_functions.R",
+      "description": "El módulo `alchemer_functions` (`R/alchemer_functions.R`, 215 líneas efectivas) es un punto de entrada que permite a DESUC obtener datos de encuestas web programadas en Alchemer. Exporta `alch_read_spss`, que descarga y lee la exportación SPSS de un reporte; `alch_get_survey_responses` y `alch_get_survey_contacts`, que recuperan respuestas de encuestas y contactos de campañas con paginación de hasta 500 resultados por página; y `alch_create_df`, cuyo comportamiento no aparece en el extracto. Lee de `ds:api.alchemer.com` y `ds:url-remota`; las conexiones no registran escrituras ni nodos que lo llamen."
+     },
+     {
+      "id": "sg_get",
+      "name": "sg_get.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 74,
+      "file": "R/sg_get.R",
+      "description": "`sg_get`, definido en `R/sg_get.R` (74 líneas efectivas), es la puerta de entrada genérica a la API REST de SurveyToGo, el sistema de dooblo del que se obtienen datos de encuestas: arma una consulta GET autenticada con API key, usuario y password, limita a 2 solicitudes por segundo, reintenta hasta 5 veces y devuelve `list` (json), `xml_document` (xml) o `data.frame` (csv), avisando con `warning` ante tipos de contenido no soportados. Lee desde `ds:api.dooblo.net` y es llamada por `sg_get_data`."
+     },
+     {
+      "id": "sg_get_data",
+      "name": "sg_get_data.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 51,
+      "file": "R/sg_get_data.R",
+      "description": "`sg_get_data`, definido en `R/sg_get_data.R` y exportado como punto de entrada, descarga datos y respuestas individuales de encuestas desde la API REST de SurveyToGo. Recibe un vector de códigos de entrevistas, lo divide en grupos de 99 casos por envío para respetar el límite de la API y admite las operaciones \"SimpleExport\" u \"OperationData\". Según CONNECTIONS, su única dependencia es `sg_get`, que llama una vez por grupo; con \"SimpleExport\" integra todas las respuestas en una sola base. La ficha no indica quién lo invoca."
+     },
+     {
+      "id": "sg_date",
+      "name": "sg_date.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 29,
+      "file": "R/sg_date.R",
+      "description": "El módulo `sg_date` (`R/sg_date.R`, 29 líneas de código) apoya el trabajo con encuestas: convierte una fecha al formato que exige la API de SurveyToGo, una cadena ISO 8601 extendida con milisegundos y zona horaria. Acepta objetos Date o POSIXct. Con POSIXct conserva la hora del objeto; con Date asigna 00:00:00 si `hora` es 'mañana' o 23:59:59 si es 'tarde'. Es un punto de entrada exportado sin conexiones: ningún otro nodo del paquete lo llama ni es llamado por él, y lo usan directamente los usuarios del paquete."
+     }
+    ]
+   },
+   {
+    "id": "dom:salida-y-grficos",
+    "name": "Salida y gráficos",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "output_print",
+      "name": "output_print.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 80,
+      "file": "R/output_print.R",
+      "description": "El módulo `output_print` (`R/output_print.R`, 80 líneas efectivas) prepara tablas de resultados de encuestas DESUC para informes: `frq_trunc` calcula frecuencias de una variable etiquetada truncando etiquetas a 50 caracteres; `kable_desuc` aplica el estilo DESUC a tablas con `kable` y `kable_styling`; `tabla_columnas` divide un data.frame en columnas para imprimirlo en menos espacio; `chunk_size` ajusta el tamaño del texto en chunks. Es punto de entrada: según CONNECTIONS, ningún otro nodo del paquete lo llama ni es llamado por él; sus funciones exportadas las usan directamente los usuarios del paquete."
+     },
+     {
+      "id": "format_print",
+      "name": "format_print.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 21,
+      "file": "R/format_print.R",
+      "description": "El módulo `format_print`, en `R/format_print.R`, convierte números en texto legible para presentar resultados, por ejemplo montos en reportes de encuestas. Usa `.` para separar miles y `,` para los decimales. Exporta `format_clp`, que antepone `CLP`; `format_dinero`, que antepone `$`; y `format_num`, que no agrega prefijo. Las tres redondean según `digits` (por defecto 0) y delegan en la función interna `format_prefix`. Según CONNECTIONS, ningún otro nodo del paquete lo llama ni es llamado por él. Es un punto de entrada que los usuarios del paquete usan directamente."
+     },
+     {
+      "id": "graficos_output",
+      "name": "graficos_output.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 111,
+      "file": "R/graficos_output.R",
+      "description": "El módulo `graficos_output` (archivo `R/graficos_output.R`, 111 líneas de código) es un punto de entrada que exporta `gg_bar_3_niveles_stack`, un gráfico de barras apiladas que compara las categorías negativa, neutra y positiva de cada pregunta de una encuesta. Exige las variables `pregunta_lab`, `prop` y `pregunta_cat`, funciona bien con el resultado de `tabla_vars_segmentos` y muestra aparte las respuestas `missing`. Según CONNECTIONS, llama a `helpers_variables`. El extracto muestra además que usa `desuctools::str_entre` para recortar etiquetas."
+     },
+     {
+      "id": "include_graphics2",
+      "name": "include_graphics2.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 59,
+      "file": "R/include_graphics2.R",
+      "description": "`include_graphics2` es el punto de entrada exportado de `R/include_graphics2.R` (59 líneas). Inserta figuras en informes R Markdown. Si la salida es PDF, delega en `include_graphics_latex`, que usa `latex_img_estado` e `inval_latex_img` para detectar extensiones `.gif` y `.svg`. En ese caso recurre a `alt_path` o al `handler`, y descarga las figuras con URL a una carpeta `downloadFigs4latex_`. En otros formatos llama directamente a `knitr::include_graphics`. Según CONNECTIONS, lee de `ds:url-remota`. El paquete no indica quién lo invoca."
+     }
+    ]
+   },
+   {
+    "id": "dom:infraestructura",
+    "name": "Infraestructura",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "globals",
+      "name": "globals.R",
+      "kind": "module",
+      "language": "r",
+      "loc": 13,
+      "file": "R/globals.R",
+      "description": "El nodo `globals`, definido en `R/globals.R` con 13 líneas de código, es un módulo de soporte técnico del paquete: mediante `utils::globalVariables` declara nombres usados con evaluación no estándar (NSE), como `survey_data`, `pregunta_cat`, `pregunta_lab`, `prop` y `regiones_y_comunas`, para evitar notas de R CMD check en el análisis de encuestas. Según CONNECTIONS, ningún otro nodo lo llama ni es llamado por él. La ficha disponible no permite describir una función de negocio más allá de esta declaración."
+     },
+     {
+      "id": "job:codigos_ensenanza",
+      "name": "codigos_ensenanza.R",
+      "kind": "job",
+      "language": "r",
+      "loc": 5,
+      "file": "data-raw/codigos_ensenanza.R",
+      "description": "El nodo `job:codigos_ensenanza`, definido en `data-raw/codigos_ensenanza.R`, es un punto de entrada de 5 líneas efectivas que prepara el conjunto `codigos_ensenanza`, una tabla de códigos de enseñanza que aparentemente sirve para etiquetar niveles educativos en el análisis de encuestas. Lee `data-raw/codigos_ensenanza.csv` con `read.csv2`, convierte a UTF8 con `enc2utf8` las columnas `descripcion`, `cod_ense2_lab` y `cod_ense3_lab`, y guarda el resultado con `usethis::use_data` (`overwrite = TRUE`). Su única conexión es de escritura hacia `ds:codigos_ensenanza`; el paquete no indica quién lo consume."
+     },
+     {
+      "id": "job:corpus_rae",
+      "name": "corpus_rae.R",
+      "kind": "job",
+      "language": "r",
+      "loc": 23,
+      "file": "data-raw/corpus_rae.R",
+      "description": "El nodo `job:corpus_rae`, definido en `data-raw/corpus_rae.R` (23 líneas de código), es un punto de entrada que prepara el conjunto de datos de frecuencias de palabras del Corpus de Referencia del Español Actual (CREA). Por defecto descarga `10000_formas.TXT` (10.000 palabras) en lugar de `CREA_total.zip`, convierte `Frec.absoluta` a entero y lleva `Orden` a UTF8. Lee desde `ds:corpus.rae.es` y escribe `ds:corpus_rae` mediante `usethis::use_data`. El paquete no indica qué análisis de encuestas de DESUC usan este dato ni qué nodos lo llaman."
+     },
+     {
+      "id": "job:regiones_y_comunas",
+      "name": "regiones_y_comunas.R",
+      "kind": "job",
+      "language": "r",
+      "loc": 4,
+      "file": "data-raw/regiones_y_comunas.R",
+      "description": "El nodo `job:regiones_y_comunas` es un script de preparación de datos y punto de entrada, ubicado en `data-raw/regiones_y_comunas.R`, con 4 líneas efectivas. Construye la tabla de referencia de regiones y comunas: lee `data-raw/regiones_y_comunas.csv` con `read.csv2`, pasa a UTF-8 las columnas `comuna_nom` y `region_nom` mediante `enc2utf8` y guarda el resultado con `usethis::use_data`, sobrescribiendo la versión previa. Su única conexión es de escritura hacia `ds:regiones_y_comunas`. La ficha no indica quién consume ese dataset en el análisis de encuestas."
+     }
+    ]
+   },
+   {
+    "id": "dom:datos",
+    "name": "Datos empaquetados",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "ds:regiones_y_comunas",
+      "name": "regiones_y_comunas",
+      "kind": "datastore",
+      "file": "data/regiones_y_comunas.rda",
+      "description": "`ds:regiones_y_comunas`, guardado en `data/regiones_y_comunas.rda`, es la tabla de referencia territorial de Chile. Tiene 346 filas de comunas y 19 variables con nombres y códigos de regiones, provincias y comunas, incluidos los códigos posteriores a la creación de la región de Ñuble en 2018. Suma segmentaciones de uso habitual, como capitales regionales, comunas extremas según INE o DESUC y zonas del Gran Santiago, además de indicadores comunales de hogares como hacinamiento y decil de ingresos. La escribe `job:regiones_y_comunas` y la lee `comuna_orden`."
+     },
+     {
+      "id": "ds:corpus_rae",
+      "name": "corpus_rae",
+      "kind": "datastore",
+      "file": "data/corpus_rae.rda",
+      "description": "`ds:corpus_rae`, guardado en `data/corpus_rae.rda`, contiene el Corpus de Referencia del Español Actual (CREA) escrito, versión 3.2, que reúne casi 140 000 documentos y algo más de 154 millones de formas de textos hispánicos producidos entre 1975 y 2004. Es un data.frame con 3 variables: Orden, Frec.absoluta y Frec.normalizada, es decir, formas ortográficas con su frecuencia absoluta y normalizada. Lo escribe `job:corpus_rae` y lo lee `rec_ortografia`. El paquete no explica cómo se usa en el análisis de encuestas de DESUC."
+     },
+     {
+      "id": "ds:codigos_ensenanza",
+      "name": "codigos_ensenanza",
+      "kind": "datastore",
+      "file": "data/codigos_ensenanza.rda",
+      "description": "El datastore `ds:codigos_ensenanza`, guardado en `data/codigos_ensenanza.rda` y documentado en `R/data-codigos_ensenanza.R`, es una tabla de referencia. Describe los códigos de enseñanza que usa MINEDUC de Chile para clasificar escuelas y sus equivalencias. Es un data.frame de 44 filas y 6 variables: `cod_ense` con su `descripcion`, y las agrupaciones `cod_ense2` (distingue educación especial) y `cod_ense3`, cada una con su etiqueta. Según las conexiones, solo lo escribe `job:codigos_ensenanza`. Ningún nodo figura como lector."
+     }
+    ]
+   },
+   {
+    "id": "dom:externos",
+    "name": "Servicios externos",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "ds:api.alchemer.com",
+      "name": "api.alchemer.com",
+      "kind": "datastore",
+      "description": "El nodo `ds:api.alchemer.com` es un servicio externo modelado como datastore lógico y no es un punto de entrada del mapa. Según sus conexiones, solo `alchemer_functions` lo lee; el paquete no registra ningún nodo que escriba en él. El paquete es escueto y no incluye código fuente, por lo que no permite precisar qué endpoints se consultan, qué datos devuelve ni cómo se autentica el acceso; esta descripción se limita a lo que el paquete declara."
+     },
+     {
+      "id": "ds:api.dooblo.net",
+      "name": "api.dooblo.net",
+      "kind": "datastore",
+      "description": "`ds:api.dooblo.net` es un nodo de tipo datastore que representa un servicio externo, un almacén de datos lógico remoto, y no es punto de entrada del sistema. Su única conexión registrada es de lectura: `sg_get` lee desde él, y ningún nodo aparece escribiendo en él. El paquete no incluye código fuente, por lo que no se puede saber qué datos entrega, cómo se autentica ni qué endpoints usa; solo consta su tipo y esta dependencia de lectura."
+     },
+     {
+      "id": "ds:corpus.rae.es",
+      "name": "corpus.rae.es",
+      "kind": "datastore",
+      "description": "`ds:corpus.rae.es` es un nodo de tipo datastore que representa un servicio externo, tratado como almacén lógico de datos; el paquete no indica su tecnología, formato ni ubicación, y tampoco lo marca como punto de entrada. Según sus conexiones, solo `job:corpus_rae` lo consume, en modo de lectura, y ningún nodo aparece escribiendo en él. El paquete es escueto y no incluye código fuente, por lo que esta descripción se limita a su tipo y a esa única conexión declarada."
+     },
+     {
+      "id": "ds:servicios-prd.mercadopublico.cl",
+      "name": "servicios-prd.mercadopublico.cl",
+      "kind": "datastore",
+      "description": "El nodo `ds:servicios-prd.mercadopublico.cl` es un servicio externo de tipo datastore, identificado solo por su nombre de host, que no actúa como punto de entrada del mapa. Según sus conexiones, un único nodo lo consume: `rut_informacion`, que lo lee y no registra escrituras. El paquete es escueto y no incluye código fuente, por lo que no permite precisar qué datos expone el servicio, cómo se consulta ni qué formato devuelve; cualquier detalle adicional requeriría revisar la implementación de `rut_informacion`."
+     },
+     {
+      "id": "ds:url-remota",
+      "name": "url-remota",
+      "kind": "datastore",
+      "description": "El nodo `ds:url-remota` es un almacén de datos lógico que representa los archivos descargados desde una URL entregada por quien llama; el paquete lo clasifica como datastore y señala que no es punto de entrada. Según CONNECTIONS, lo leen `alchemer_functions` e `include_graphics2`, ambos con acceso de lectura, y no se registran escrituras. El paquete no incluye código fuente, así que esta descripción se limita a su tipo y sus conexiones declaradas."
+     }
+    ]
+   }
+  ]
+ },
+ "edges": [
+  {
+   "source": "alchemer_functions",
+   "target": "ds:api.alchemer.com",
+   "kind": "read"
+  },
+  {
+   "source": "alchemer_functions",
+   "target": "ds:url-remota",
+   "kind": "read"
+  },
+  {
+   "source": "comuna_orden",
+   "target": "ds:regiones_y_comunas",
+   "kind": "read"
+  },
+  {
+   "source": "graficos_output",
+   "target": "helpers_variables",
+   "kind": "call"
+  },
+  {
+   "source": "include_graphics2",
+   "target": "ds:url-remota",
+   "kind": "read"
+  },
+  {
+   "source": "job:codigos_ensenanza",
+   "target": "ds:codigos_ensenanza",
+   "kind": "write"
+  },
+  {
+   "source": "job:corpus_rae",
+   "target": "ds:corpus.rae.es",
+   "kind": "read"
+  },
+  {
+   "source": "job:corpus_rae",
+   "target": "ds:corpus_rae",
+   "kind": "write"
+  },
+  {
+   "source": "job:regiones_y_comunas",
+   "target": "ds:regiones_y_comunas",
+   "kind": "write"
+  },
+  {
+   "source": "rec_ortografia",
+   "target": "ds:corpus_rae",
+   "kind": "read"
+  },
+  {
+   "source": "rut_informacion",
+   "target": "ds:servicios-prd.mercadopublico.cl",
+   "kind": "read"
+  },
+  {
+   "source": "sg_get",
+   "target": "ds:api.dooblo.net",
+   "kind": "read"
+  },
+  {
+   "source": "sg_get_data",
+   "target": "sg_get",
+   "kind": "call"
+  },
+  {
+   "source": "tablas_output",
+   "target": "tablas_survey",
+   "kind": "dispatch"
+  },
+  {
+   "source": "tablas_survey",
+   "target": "tablas_output",
+   "kind": "call"
+  }
+ ],
+ "entryPoints": [
+  "alchemer_functions",
+  "comuna_orden",
+  "edad_rut",
+  "fct_case_when",
+  "fct_educacion",
+  "format_print",
+  "globals",
+  "graficos_output",
+  "helpers_variables",
+  "include_graphics2",
+  "job:codigos_ensenanza",
+  "job:corpus_rae",
+  "job:regiones_y_comunas",
+  "output_print",
+  "rec_codigos_aapor",
+  "rec_labelled",
+  "rec_nse_aim2023",
+  "rec_ortografia",
+  "rec_variables",
+  "region_orden",
+  "rev_niveles",
+  "rut_informacion",
+  "sg_date",
+  "sg_get",
+  "sg_get_data",
+  "tablas_output",
+  "tablas_survey",
+  "varnames_to_label"
+ ],
+ "deadEnds": [
+  "helpers_moe"
+ ],
+ "observations": [
+  "Acoplamiento muy bajo entre archivos: solo 3 llamadas y 1 dispatch S3 cruzan archivos. El acoplamiento real es un contrato de datos implícito (atributo `label`, vectores `haven_labelled`, tabla larga `pregunta_*`/`prop`), que este grafo no muestra como aristas.",
+  "`tablas_output` y `tablas_survey` forman un ciclo: el genérico `tabla_vars_segmentos` despacha a los métodos `tbl_svy`/`survey.design2`, y esos métodos reutilizan helpers `desuc_*` de `tablas_output`. Es el núcleo y debe migrarse como una unidad (por ejemplo, al quitar `srvyr`).",
+  "`helpers_moe` es el único nodo sin entradas ni export: candidato a eliminar, o a exportar y testear.",
+  "`ds:codigos_ensenanza` tiene un escritor (`job:codigos_ensenanza`) y ningún lector: `fct_educacion` hardcodea el mismo mapeo. Son dos fuentes de verdad que pueden divergir.",
+  "Hay dos clientes HTTP independientes (`alchemer_functions` para api.alchemer.com y `sg_get` para api.dooblo.net), con distinto manejo de retry y errores: candidato a un builder interno común.",
+  "Las 3 llamadas dinámicas (`do.call` en R/alchemer_functions.R:263 y R/fct_case_when.R:54, `get()` en R/include_graphics2.R:92) apuntan a funciones de httr2/dplyr/knitr, no del paquete. Ningún nodo queda sin resolver por ellas.",
+  "`rut_informacion` es el único nodo que envía datos personales (RUT) a un servicio externo (servicios-prd.mercadopublico.cl); ver SEC-001/002 en ASSESSMENT.md."
+ ],
+ "flows": [
+  {
+   "name": "Descargar una encuesta web de Alchemer",
+   "persona": "Analista DESUC",
+   "description": "Una analista baja las respuestas de una encuesta web y las deja como base etiquetada lista para tabular.",
+   "steps": [
+    {
+     "label": "Pide las respuestas de la encuesta, página por página",
+     "nodes": [
+      "alchemer_functions",
+      "ds:api.alchemer.com"
+     ]
+    },
+    {
+     "label": "Arma la base con una columna por pregunta y su etiqueta",
+     "nodes": [
+      "alchemer_functions"
+     ]
+    },
+    {
+     "label": "Recodifica las categorías a valores etiquetados",
+     "nodes": [
+      "rec_labelled",
+      "rec_variables"
+     ]
+    },
+    {
+     "label": "Tabula los resultados por segmento",
+     "nodes": [
+      "tablas_output"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tabular resultados con diseño muestral",
+   "persona": "Analista DESUC",
+   "description": "Una analista produce las tablas y gráficos del informe con porcentajes, intervalos de confianza y diferencias significativas.",
+   "steps": [
+    {
+     "label": "Agrupa escalas likert de 5 o 7 a 3 categorías",
+     "nodes": [
+      "rec_variables"
+     ]
+    },
+    {
+     "label": "Ordena regiones y comunas de norte a sur",
+     "nodes": [
+      "region_orden",
+      "comuna_orden",
+      "ds:regiones_y_comunas"
+     ]
+    },
+    {
+     "label": "Calcula proporciones e intervalos por segmento",
+     "nodes": [
+      "tablas_output",
+      "tablas_survey"
+     ]
+    },
+    {
+     "label": "Grafica la escala positivo, neutro y negativo",
+     "nodes": [
+      "graficos_output",
+      "helpers_variables"
+     ]
+    },
+    {
+     "label": "Imprime las tablas con formato DESUC",
+     "nodes": [
+      "output_print",
+      "format_print"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Revisar el avance del terreno en SurveyToGo",
+   "persona": "Coordinadora de terreno",
+   "description": "Una coordinadora de terreno revisa las entrevistas presenciales hechas en un rango de fechas.",
+   "steps": [
+    {
+     "label": "Fija el rango de fechas con la zona horaria de la API",
+     "nodes": [
+      "sg_date"
+     ]
+    },
+    {
+     "label": "Consulta las entrevistas del estudio",
+     "nodes": [
+      "sg_get",
+      "ds:api.dooblo.net"
+     ]
+    },
+    {
+     "label": "Baja los datos individuales de cada entrevista",
+     "nodes": [
+      "sg_get_data",
+      "sg_get"
+     ]
+    },
+    {
+     "label": "Estima la edad de cada encuestado a partir de su RUT",
+     "nodes": [
+      "edad_rut"
+     ]
+    }
+   ]
+  }
+ ],
+ "_dynamic_calls": {
+  "counts": {
+   "alchemer_functions": 1,
+   "fct_case_when": 1,
+   "include_graphics2": 1,
+   "data-codigos_ensenanza": 0,
+   "data-corpus_rae": 0,
+   "data-regiones_y_comunas": 0,
+   "helpers_moe": 0
+  },
+  "examples": [
+   "R/alchemer_functions.R:263 do.call()",
+   "R/fct_case_when.R:54 do.call()",
+   "R/include_graphics2.R:92 get()"
+  ]
+ },
+ "_edge_examples": {
+  "graficos_output->helpers_variables": [
+   "R/graficos_output.R:105 str_entre"
+  ],
+  "sg_get_data->sg_get": [
+   "R/sg_get_data.R:61 sg_get"
+  ],
+  "tablas_survey->tablas_output": [
+   "R/tablas_survey.R:86 desuc_is_missing_category",
+   "R/tablas_survey.R:55 desuc_is_categorical_var",
+   "R/tablas_survey.R:213 desuc_eval_select_names"
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+0 1 2 
+checking code files for non-ASCII characters ... WARNING
+Found the following file with non-ASCII characters:
+  R/tablas_survey.R
+Portable packages must use only ASCII characters in their R code and
+NAMESPACE directives, except perhaps in comments.
+Use \uxxxx escapes for other characters.
+Function ‘tools::showNonASCIIfile’ can help in finding non-ASCII
+characters in files. 
+---
+checking CRAN incoming feasibility ... [3s/28s] NOTE
+Maintainer: ‘Cristián Ayala <caayala@uc.cl>’
+
+New submission
+
+Version contains large components (0.2.0.9006)
+
+Found the following (possibly) invalid URLs:
+  URL: http://bit.ly/include_graphics2 (moved to https://yongfu.name/linguisticsdown/articles/include_graphics_wrapper.html)
+    From: man/include_graphics2.Rd
+    Status: 301
+    Message: Moved Permanently
+  URL: http://sociologia.uc.cl/desuc (moved to https://blog.desuc.cl/)
+    From: README.md
+    Status: 301
+    Message: Moved Permanently
+  URL: https://app.alchemer.com/
+    From: man/ 
+---
+checking top-level files ... NOTE
+Non-standard file/directory found at top level:
+  ‘UPLIFT_NOTES.md’ 
+---

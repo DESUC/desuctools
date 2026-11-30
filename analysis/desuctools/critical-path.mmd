@@ -1,0 +1,10 @@
+flowchart TD
+  %% Flujo principal: analista tabula resultados con diseño muestral. Sin telemetría: no hay p50/p99.
+  A["Agrupa escalas likert<br/>rec_variables.R: rec_cat_5a3 / rec_cat_7a3"] --> B["Ordena regiones y comunas<br/>region_orden.R, comuna_orden.R + regiones_y_comunas"]
+  B --> C{"¿Diseño complejo?"}
+  C -->|data.frame| D["tabla_vars_segmentos.data.frame<br/>tablas_output.R"]
+  C -->|tbl_svy / survey.design2| E["tabla_vars_segmentos.tbl_svy<br/>tablas_survey.R (srvyr)"]
+  E --> F["svy_diff_sig: diferencias significativas<br/>tablas_survey.R"]
+  D --> G["gg_bar_3_niveles_stack<br/>graficos_output.R + str_entre"]
+  F --> G
+  G --> H["kable_desuc / tabla_columnas<br/>output_print.R, format_print.R"]

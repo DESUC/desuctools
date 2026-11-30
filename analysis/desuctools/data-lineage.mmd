@@ -1,0 +1,14 @@
+graph LR
+  %% Programas a almacenes. Línea sólida = lectura, gruesa (==>) = escritura.
+  job_reg["data-raw/regiones_y_comunas.R"] ==>|write| ds_reg[("regiones_y_comunas")]
+  job_edu["data-raw/codigos_ensenanza.R"] ==>|write| ds_edu[("codigos_ensenanza")]
+  job_rae["data-raw/corpus_rae.R"] ==>|write| ds_rae[("corpus_rae")]
+  job_rae -->|read| x_rae(["corpus.rae.es"])
+  comuna_orden["comuna_orden.R"] -->|read| ds_reg
+  rec_ortografia["rec_ortografia.R"] -->|read| ds_rae
+  fct_educacion["fct_educacion.R"] -.->|no lee: mapeo hardcodeado| ds_edu
+  alchemer["alchemer_functions.R"] -->|read| x_alch(["api.alchemer.com"])
+  alchemer -->|read download.file| x_url(["URL remota"])
+  include_graphics2["include_graphics2.R"] -->|read download.file| x_url
+  sg_get["sg_get.R"] -->|read| x_dooblo(["api.dooblo.net"])
+  rut["rut_informacion.R"] -->|read RUT| x_mp(["servicios-prd.mercadopublico.cl"])

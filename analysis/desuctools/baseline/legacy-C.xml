@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="alch_get_paginado" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="13" skipped="0" failures="0" errors="0" time="0.098">
+    <testcase time="0.0330000000000001" classname="alch_get_paginado" name="pagina_unica_devuelve_la_respuesta_de_la_API_sin_modificar"/>
+    <testcase time="0.0109999999999999" classname="alch_get_paginado" name="pagina_unica_devuelve_la_respuesta_de_la_API_sin_modificar"/>
+    <testcase time="0.016" classname="alch_get_paginado" name="sin_datos_devuelve_la_primera_p_gina_tal_cual"/>
+    <testcase time="0.00100000000000011" classname="alch_get_paginado" name="sin_datos_devuelve_la_primera_p_gina_tal_cual"/>
+    <testcase time="0.00800000000000001" classname="alch_get_paginado" name="una_pagina_marca_los_metadatos_como_combinados"/>
+    <testcase time="0.002" classname="alch_get_paginado" name="una_pagina_marca_los_metadatos_como_combinados"/>
+    <testcase time="0.00099999999999989" classname="alch_get_paginado" name="una_pagina_marca_los_metadatos_como_combinados"/>
+    <testcase time="0.00800000000000001" classname="alch_get_paginado" name="paginas_restantes_concatena_todas_las_p_ginas_en_orden"/>
+    <testcase time="0.00300000000000011" classname="alch_get_paginado" name="paginas_restantes_concatena_todas_las_p_ginas_en_orden"/>
+    <testcase time="0.002" classname="alch_get_paginado" name="paginas_restantes_concatena_todas_las_p_ginas_en_orden"/>
+    <testcase time="0.0069999999999999" classname="alch_get_paginado" name="error_api_informa_el_mensaje_entregado_por_Alchemer"/>
+    <testcase time="0.00499999999999989" classname="alch_get_paginado" name="las_funciones_exportadas_usan_el_endpoint_correcto"/>
+    <testcase time="0.00100000000000011" classname="alch_get_paginado" name="las_funciones_exportadas_usan_el_endpoint_correcto"/>
+  </testsuite>
+  <testsuite name="alch_get_survey_contacts" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="4" skipped="0" failures="0" errors="2" time="0.044">
+    <testcase time="0.012" classname="alch_get_survey_contacts" name="alch_get_survey_contacts_valida_credenciales_faltantes"/>
+    <testcase time="0.002" classname="alch_get_survey_contacts" name="alch_get_survey_contacts_valida_credenciales_faltantes"/>
+    <testcase time="0.00800000000000001" classname="alch_get_survey_contacts" name="alch_get_survey_contacts_valida_par_metros_num_ricos">
+      <error type="error" message="Error: Error: Las credenciales 'api_token' y 'api_token_secret' no pueden estar vac&lt;U+00ED&gt;as. Revisa tus variables de entorno. ('test-alch_get_survey_contacts.R:24:3')">Error: Error: Las credenciales 'api_token' y 'api_token_secret' no pueden estar vac&lt;U+00ED&gt;as. Revisa tus variables de entorno.
+Backtrace:
+    x
+ 1. +-testthat::expect_error(...) at test-alch_get_survey_contacts.R:24:3
+ 2. | \-testthat:::expect_condition_matching_(...)
+ 3. |   \-testthat:::quasi_capture(...)
+ 4. |     +-testthat (local) .capture(...)
+ 5. |     | \-base::withCallingHandlers(...)
+ 6. |     \-rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. \-desuctools::alch_get_survey_contacts(...)
+ 8.   \-desuctools:::alch_validar_credenciales(api_token, api_token_secret) at legacy-base/R/alchemer_functions.R:171:3</error>
+    </testcase>
+    <testcase time="0.022" classname="alch_get_survey_contacts" name="alch_get_survey_contacts_valida_par_metro_page">
+      <error type="error" message="Error: Error: Las credenciales 'api_token' y 'api_token_secret' no pueden estar vac&lt;U+00ED&gt;as. Revisa tus variables de entorno. ('test-alch_get_survey_contacts.R:51:3')">Error: Error: Las credenciales 'api_token' y 'api_token_secret' no pueden estar vac&lt;U+00ED&gt;as. Revisa tus variables de entorno.
+Backtrace:
+    x
+ 1. +-testthat::expect_error(...) at test-alch_get_survey_contacts.R:51:3
+ 2. | \-testthat:::expect_condition_matching_(...)
+ 3. |   \-testthat:::quasi_capture(...)
+ 4. |     +-testthat (local) .capture(...)
+ 5. |     | \-base::withCallingHandlers(...)
+ 6. |     \-rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. \-desuctools::alch_get_survey_contacts(...)
+ 8.   \-desuctools:::alch_validar_credenciales(api_token, api_token_secret) at legacy-base/R/alchemer_functions.R:171:3</error>
+    </testcase>
+  </testsuite>
+  <testsuite name="comuna_orden" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="17" skipped="0" failures="0" errors="0" time="0.068">
+    <testcase time="0.03" classname="comuna_orden" name="comuna_orden_convierte_CUT_num_rico_a_nombre_correcto"/>
+    <testcase time="0.00099999999999989" classname="comuna_orden" name="comuna_orden_convierte_CUT_num_rico_a_nombre_correcto"/>
+    <testcase time="0.002" classname="comuna_orden" name="comuna_orden_convierte_CUT_num_rico_a_nombre_correcto"/>
+    <testcase time="0.00300000000000011" classname="comuna_orden" name="comuna_orden_convierte_CUT_character_con_ceros_a_la_izquierda_a_nombre_correcto"/>
+    <testcase time="0.00099999999999989" classname="comuna_orden" name="comuna_orden_convierte_CUT_character_con_ceros_a_la_izquierda_a_nombre_correcto"/>
+    <testcase time="0.002" classname="comuna_orden" name="comuna_orden_convierte_CUT_character_con_ceros_a_la_izquierda_a_nombre_correcto"/>
+    <testcase time="0.004" classname="comuna_orden" name="comuna_orden_num_rico_y_character_producen_el_mismo_resultado"/>
+    <testcase time="0.00300000000000011" classname="comuna_orden" name="comuna_orden_respeta_el_orden_geogr_fico_norte_a_sur_de_regiones_y_comunas"/>
+    <testcase time="0.004" classname="comuna_orden" name="comuna_orden_devuelve_NA_y_emite_warning_para_CUT_inexistente"/>
+    <testcase time="0.002" classname="comuna_orden" name="comuna_orden_devuelve_NA_y_emite_warning_para_CUT_inexistente"/>
+    <testcase time="0.00299999999999989" classname="comuna_orden" name="comuna_orden_no_emite_warning_cuando_la_entrada_ya_es_NA"/>
+    <testcase time="0.00100000000000011" classname="comuna_orden" name="comuna_orden_no_emite_warning_cuando_la_entrada_ya_es_NA"/>
+    <testcase time="0.002" classname="comuna_orden" name="comuna_orden_no_emite_warning_cuando_todos_los_CUT_son_v_lidos"/>
+    <testcase time="0.004" classname="comuna_orden" name="comuna_orden_con_as.factor_FALSE_devuelve_vector_labelled"/>
+    <testcase time="0.00099999999999989" classname="comuna_orden" name="comuna_orden_con_as.factor_FALSE_devuelve_vector_labelled"/>
+    <testcase time="0.002" classname="comuna_orden" name="comuna_orden_con_as.factor_FALSE_devuelve_vector_labelled"/>
+    <testcase time="0.00300000000000011" classname="comuna_orden" name="comuna_orden_funciona_sin_adjuntar_desuctools"/>
+  </testsuite>
+  <testsuite name="edad_rut" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="17" skipped="0" failures="0" errors="0" time="0.052">
+    <testcase time="0.0149999999999999" classname="edad_rut" name="edad_rut_returns_correct_age_for_single_RUT"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_returns_correct_age_for_single_RUT"/>
+    <testcase time="0.00800000000000001" classname="edad_rut" name="edad_rut_handles_different_reference_dates"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_handles_different_reference_dates"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_handles_different_reference_dates"/>
+    <testcase time="0.00299999999999989" classname="edad_rut" name="edad_rut_works_with_vector_inputs"/>
+    <testcase time="0" classname="edad_rut" name="edad_rut_works_with_vector_inputs"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_works_with_vector_inputs"/>
+    <testcase time="0.00100000000000011" classname="edad_rut" name="edad_rut_works_with_vector_inputs"/>
+    <testcase time="0.00099999999999989" classname="edad_rut" name="edad_rut_works_with_vector_inputs"/>
+    <testcase time="0.004" classname="edad_rut" name="edad_rut_handles_edge_cases"/>
+    <testcase time="0.00100000000000011" classname="edad_rut" name="edad_rut_handles_edge_cases"/>
+    <testcase time="0.00299999999999989" classname="edad_rut" name="edad_rut_works_with_different_reference_date_vectors"/>
+    <testcase time="0.00100000000000011" classname="edad_rut" name="edad_rut_works_with_different_reference_date_vectors"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_works_with_different_reference_date_vectors"/>
+    <testcase time="0.00299999999999989" classname="edad_rut" name="edad_rut_returns_NA_for_NA_inputs"/>
+    <testcase time="0.002" classname="edad_rut" name="edad_rut_returns_NA_for_NA_inputs"/>
+  </testsuite>
+  <testsuite name="fct_case_when" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="4" skipped="0" failures="0" errors="0" time="0.018">
+    <testcase time="0.006" classname="fct_case_when" name="Order_factor"/>
+    <testcase time="0.00700000000000012" classname="fct_case_when" name="Order_factor"/>
+    <testcase time="0.004" classname="fct_case_when" name="Label_order_factor"/>
+    <testcase time="0.00099999999999989" classname="fct_case_when" name="Label_order_factor"/>
+  </testsuite>
+  <testsuite name="format_print" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="3" skipped="0" failures="0" errors="0" time="0.008">
+    <testcase time="0.00500000000000012" classname="format_print" name="Formato_CLP_y_numerico"/>
+    <testcase time="0.002" classname="format_print" name="Formato_CLP_y_numerico"/>
+    <testcase time="0.00099999999999989" classname="format_print" name="Formato_CLP_y_numerico"/>
+  </testsuite>
+  <testsuite name="graficos_output" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="1" skipped="0" failures="0" errors="0" time="0.143">
+    <testcase time="0.143" classname="graficos_output" name="gg_bar_3_niveles_stack"/>
+  </testsuite>
+  <testsuite name="helpers_variables" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="16" skipped="0" failures="0" errors="0" time="0.05">
+    <testcase time="0.00700000000000012" classname="helpers_variables" name="str_collapse_funciona"/>
+    <testcase time="0.00499999999999989" classname="helpers_variables" name="str_entre_funciona"/>
+    <testcase time="0.00099999999999989" classname="helpers_variables" name="str_entre_funciona"/>
+    <testcase time="0.00200000000000022" classname="helpers_variables" name="str_entre_funciona"/>
+    <testcase time="0.00300000000000011" classname="helpers_variables" name="digitos_entero_funciona"/>
+    <testcase time="0.00299999999999967" classname="helpers_variables" name="is_email_funciona"/>
+    <testcase time="0.00500000000000034" classname="helpers_variables" name="shift_missing_para_var1"/>
+    <testcase time="0.004" classname="helpers_variables" name="shift_missing_mantiene_etiquetas"/>
+    <testcase time="0.004" classname="helpers_variables" name="shift_missing_para_var2"/>
+    <testcase time="0.004" classname="helpers_variables" name="fct_reorder_cat_para_factores_y_characters"/>
+    <testcase time="0.00199999999999978" classname="helpers_variables" name="fct_reorder_cat_para_factores_y_characters"/>
+    <testcase time="0.00300000000000011" classname="helpers_variables" name="fct_reorder_cat_orden_de_niveles"/>
+    <testcase time="0.00299999999999967" classname="helpers_variables" name="region_orden_devuelve_region_ordenada"/>
+    <testcase time="0" classname="helpers_variables" name="region_orden_devuelve_region_ordenada"/>
+    <testcase time="0.00200000000000022" classname="helpers_variables" name="region_orden_devuelve_region_ordenada"/>
+    <testcase time="0.00199999999999978" classname="helpers_variables" name="region_orden_devuelve_region_ordenada"/>
+  </testsuite>
+  <testsuite name="include_graphics2" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="8" skipped="0" failures="0" errors="0" time="0.019">
+    <testcase time="0.00500000000000034" classname="include_graphics2" name="latex_img_estado_distingue_los_tres_estados"/>
+    <testcase time="0.00199999999999978" classname="include_graphics2" name="latex_img_estado_distingue_los_tres_estados"/>
+    <testcase time="0.00099999999999989" classname="include_graphics2" name="latex_img_estado_distingue_los_tres_estados"/>
+    <testcase time="0.00200000000000022" classname="include_graphics2" name="latex_img_estado_distingue_los_tres_estados"/>
+    <testcase time="0.00199999999999978" classname="include_graphics2" name="latex_img_estado_distingue_los_tres_estados"/>
+    <testcase time="0.004" classname="include_graphics2" name="include_graphics_latex_usa_handler_alternativa_o_figura_original"/>
+    <testcase time="0.00100000000000033" classname="include_graphics2" name="include_graphics_latex_usa_handler_alternativa_o_figura_original"/>
+    <testcase time="0.00199999999999978" classname="include_graphics2" name="include_graphics_latex_usa_handler_alternativa_o_figura_original"/>
+  </testsuite>
+  <testsuite name="output_print" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="1" skipped="0" failures="0" errors="0" time="0.006">
+    <testcase time="0.00600000000000023" classname="output_print" name="frq_trunc_works"/>
+  </testsuite>
+  <testsuite name="rec_labelled" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="3" skipped="0" failures="0" errors="0" time="0.013">
+    <testcase time="0.00699999999999967" classname="rec_labelled" name="Recodificaci_n_de_etiquetas"/>
+    <testcase time="0.00300000000000011" classname="rec_labelled" name="Recodificaci_n_de_valores"/>
+    <testcase time="0.00300000000000011" classname="rec_labelled" name="Clase"/>
+  </testsuite>
+  <testsuite name="rec_nse_aim2023" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="4" skipped="0" failures="0" errors="0" time="0.029">
+    <testcase time="0.00700000000000012" classname="rec_nse_aim2023" name="rec_nse_aim2023_usa_educaci_n_ocupaci_n_e_ingreso_output_labelled"/>
+    <testcase time="0.00199999999999978" classname="rec_nse_aim2023" name="rec_nse_aim2023_usa_educaci_n_ocupaci_n_e_ingreso_output_labelled"/>
+    <testcase time="0.0180000000000002" classname="rec_nse_aim2023" name="rec_nse_aim2023_usa_educaci_n_ocupaci_n_e_ingreso_output_labelled"/>
+    <testcase time="0.00199999999999978" classname="rec_nse_aim2023" name="rec_nse_aim2023_usa_educaci_n_ocupaci_n_e_ingreso_output_labelled"/>
+  </testsuite>
+  <testsuite name="rec_ortografia" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="2" skipped="0" failures="0" errors="0" time="0.019">
+    <testcase time="0.0169999999999999" classname="rec_ortografia" name="multiplication_works"/>
+    <testcase time="0.00200000000000022" classname="rec_ortografia" name="multiplication_works"/>
+  </testsuite>
+  <testsuite name="rec_variables" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="2" skipped="0" failures="0" errors="0" time="0.018">
+    <testcase time="0.00599999999999978" classname="rec_variables" name="Recodificaci_n_a_3_niveles"/>
+    <testcase time="0.012" classname="rec_variables" name="Recodificaci_n_a_3_niveles"/>
+  </testsuite>
+  <testsuite name="rev_niveles" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="15" skipped="0" failures="0" errors="0" time="0.042">
+    <testcase time="0.0130000000000003" classname="rev_niveles" name="rev_niveles_haven_labelled"/>
+    <testcase time="0.00299999999999967" classname="rev_niveles" name="rev_niveles_haven_labelled"/>
+    <testcase time="0.00200000000000022" classname="rev_niveles" name="rev_niveles_haven_labelled"/>
+    <testcase time="0.00099999999999989" classname="rev_niveles" name="rev_niveles_haven_labelled"/>
+    <testcase time="0.00199999999999978" classname="rev_niveles" name="rev_niveles_haven_labelled"/>
+    <testcase time="0.004" classname="rev_niveles" name="rev_niveles_factor"/>
+    <testcase time="0.00100000000000033" classname="rev_niveles" name="rev_niveles_factor"/>
+    <testcase time="0.00199999999999978" classname="rev_niveles" name="rev_niveles_factor"/>
+    <testcase time="0.00099999999999989" classname="rev_niveles" name="rev_niveles_factor"/>
+    <testcase time="0.00199999999999978" classname="rev_niveles" name="rev_niveles_factor"/>
+    <testcase time="0.004" classname="rev_niveles" name="rev_niveles_numeric"/>
+    <testcase time="0.00200000000000022" classname="rev_niveles" name="rev_niveles_numeric"/>
+    <testcase time="0.00099999999999989" classname="rev_niveles" name="rev_niveles_numeric"/>
+    <testcase time="0.00199999999999978" classname="rev_niveles" name="rev_niveles_numeric"/>
+    <testcase time="0.00200000000000022" classname="rev_niveles" name="rev_niveles_numeric"/>
+  </testsuite>
+  <testsuite name="sg_date" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="5" skipped="0" failures="0" errors="1" time="0.029">
+    <testcase time="0.0129999999999999" classname="sg_date" name="sg_date_function_works_correctly"/>
+    <testcase time="0.00700000000000012" classname="sg_date" name="sg_date_function_works_correctly"/>
+    <testcase time="0.004" classname="sg_date" name="sg_date_function_works_correctly"/>
+    <testcase time="0.00199999999999978" classname="sg_date" name="sg_date_function_works_correctly"/>
+    <testcase time="0.00300000000000011" classname="sg_date" name="sg_date_function_works_correctly">
+      <error type="error" message="Error in `sg_date(as.Date(&quot;2024-08-26&quot;), hora = &quot;medianoche&quot;)`: Error: 'hora' debe ser 'ma&lt;U+00F1&gt;ana' o 'tarde'. ('test-sg_date.R:35:3')">Error in `sg_date(as.Date("2024-08-26"), hora = "medianoche")`: Error: 'hora' debe ser 'ma&lt;U+00F1&gt;ana' o 'tarde'.
+Backtrace:
+    x
+ 1. +-testthat::expect_error(...) at test-sg_date.R:35:3
+ 2. | \-testthat:::expect_condition_matching_(...)
+ 3. |   \-testthat:::quasi_capture(...)
+ 4. |     +-testthat (local) .capture(...)
+ 5. |     | \-base::withCallingHandlers(...)
+ 6. |     \-rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. \-desuctools::sg_date(as.Date("2024-08-26"), hora = "medianoche")</error>
+    </testcase>
+  </testsuite>
+  <testsuite name="sg_get_estados" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="10" skipped="0" failures="0" errors="0" time="0.101">
+    <testcase time="0.032" classname="sg_get_estados" name="sg_get_interpreta_json_octet_stream_y_csv"/>
+    <testcase time="0.0169999999999999" classname="sg_get_estados" name="sg_get_interpreta_json_octet_stream_y_csv"/>
+    <testcase time="0.004" classname="sg_get_estados" name="sg_get_interpreta_json_octet_stream_y_csv"/>
+    <testcase time="0.0260000000000002" classname="sg_get_estados" name="sg_get_informa_la_operaci_n_cuando_la_consulta_falla"/>
+    <testcase time="0.00599999999999978" classname="sg_get_estados" name="sg_get_avisa_ante_un_tipo_de_contenido_no_soportado"/>
+    <testcase time="0.00099999999999989" classname="sg_get_estados" name="sg_get_avisa_ante_un_tipo_de_contenido_no_soportado"/>
+    <testcase time="0.00500000000000034" classname="sg_get_estados" name="sg_get_valida_type"/>
+    <testcase time="0.00800000000000001" classname="sg_get_estados" name="sg_get_data_funciona_con_el_type_por_defecto"/>
+    <testcase time="0" classname="sg_get_estados" name="sg_get_data_funciona_con_el_type_por_defecto"/>
+    <testcase time="0.00199999999999978" classname="sg_get_estados" name="sg_get_data_funciona_con_el_type_por_defecto"/>
+  </testsuite>
+  <testsuite name="tablas_output" timestamp="2026-11-26T17:39:58Z" hostname="Cristians-MacBook-Pro.local" tests="36" skipped="0" failures="0" errors="0" time="0.204">
+    <testcase time="0.0100000000000002" classname="tablas_output" name="tabla_categorias_proporcion_de_una_categor_a_labelled"/>
+    <testcase time="0.0129999999999999" classname="tablas_output" name="tabla_categorias_proporcion_de_dos_variables_labelled"/>
+    <testcase time="0.00700000000000012" classname="tablas_output" name="tabla_categoria_agrega_en_pregunta_lab_la_etiqueta_de_categoria"/>
+    <testcase time="0.00499999999999989" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_numerica"/>
+    <testcase time="0.00599999999999978" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_numerica_con_missing"/>
+    <testcase time="0.00500000000000034" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_labelled_con_peso"/>
+    <testcase time="0.00999999999999979" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_numerica_con_missing_con_peso"/>
+    <testcase time="0.0100000000000002" classname="tablas_output" name="tabla_var_segmento_proporcion_de_categor_a_y_total"/>
+    <testcase time="0.00999999999999979" classname="tablas_output" name="tabla_vars_segmentos_proporcion_de_categor_a_y_total"/>
+    <testcase time="0.0310000000000001" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_y_total_y_missing_factor"/>
+    <testcase time="0.00599999999999978" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_y_total_y_missing_num_rico"/>
+    <testcase time="0.00600000000000023" classname="tablas_output" name="tabla_categoria_media_de_varias_categor_as"/>
+    <testcase time="0.00699999999999967" classname="tablas_output" name="tabla_categoria_proporcion_de_categor_a_con_segmento_constante"/>
+    <testcase time="0.00500000000000034" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_dispatches_correctly_for_data.frame"/>
+    <testcase time="0.00199999999999978" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_dispatches_correctly_for_data.frame"/>
+    <testcase time="0.004" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_works_with_tibble"/>
+    <testcase time="0.00200000000000022" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_works_with_tibble"/>
+    <testcase time="0.00199999999999978" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_works_with_tibble"/>
+    <testcase time="0.00200000000000022" classname="tablas_output" name="tabla_vars_segmentos_S3_generic_works_with_tibble"/>
+    <testcase time="0.00599999999999978" classname="tablas_output" name="tabla_vars_segmentos.data.frame_handles_multiple_variables"/>
+    <testcase time="0.00099999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_handles_multiple_variables"/>
+    <testcase time="0.00700000000000012" classname="tablas_output" name="tabla_vars_segmentos.data.frame_handles_weighted_data_correctly"/>
+    <testcase time="0.00499999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_handles_missings_with_prop_val"/>
+    <testcase time="0.00200000000000022" classname="tablas_output" name="tabla_vars_segmentos.data.frame_handles_missings_with_prop_val"/>
+    <testcase time="0.00499999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_reconoce_c_digos_miss_en_labelled"/>
+    <testcase time="0.00200000000000022" classname="tablas_output" name="tabla_vars_segmentos.data.frame_reconoce_c_digos_miss_en_labelled"/>
+    <testcase time="0.004" classname="tablas_output" name="tabla_vars_segmentos.data.frame_numerica_retorna_mean_y_casos_val"/>
+    <testcase time="0.00199999999999978" classname="tablas_output" name="tabla_vars_segmentos.data.frame_numerica_retorna_mean_y_casos_val"/>
+    <testcase time="0.00099999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_numerica_retorna_mean_y_casos_val"/>
+    <testcase time="0.00200000000000022" classname="tablas_output" name="tabla_vars_segmentos.data.frame_numerica_retorna_mean_y_casos_val"/>
+    <testcase time="0.00099999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_numerica_retorna_mean_y_casos_val"/>
+    <testcase time="0.00499999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_tidyselect_en_vars_y_segmentos"/>
+    <testcase time="0.00100000000000033" classname="tablas_output" name="tabla_vars_segmentos.data.frame_tidyselect_en_vars_y_segmentos"/>
+    <testcase time="0.00999999999999979" classname="tablas_output" name="tabla_vars_segmentos.data.frame_acepta_vars_por_compatibilidad"/>
+    <testcase time="0.00099999999999989" classname="tablas_output" name="tabla_vars_segmentos.data.frame_acepta_vars_por_compatibilidad"/>
+    <testcase time="0.00600000000000023" classname="tablas_output" name="rec_cat_5a3_mantiene_la_etiqueta_de_la_variable"/>
+  </testsuite>
+  <testsuite name="tablas_survey" timestamp="2026-11-26T17:39:59Z" hostname="Cristians-MacBook-Pro.local" tests="47" skipped="0" failures="0" errors="0" time="1.632">
+    <testcase time="0.04" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_factor"/>
+    <testcase time="0.0489999999999999" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.00099999999999989" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.048" classname="tablas_survey" name="svy_tabla_var_segmento_mismos_resultados_entre_factor_y_labelled"/>
+    <testcase time="0.0139999999999998" classname="tablas_survey" name="svy_tabla_var_segmento_media_de_escalar"/>
+    <testcase time="0.00200000000000022" classname="tablas_survey" name="svy_tabla_var_segmento_media_de_escalar"/>
+    <testcase time="0.0310000000000001" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.00199999999999978" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.0329999999999999" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.0490000000000004" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_factor_con_segmento"/>
+    <testcase time="0.0509999999999997" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled_con_segmento"/>
+    <testcase time="0.0990000000000002" classname="tablas_survey" name="svy_tabla_var_segmento_mismos_resultados_entre_factor_y_labelled"/>
+    <testcase time="0.024" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_labelled_con_segmento"/>
+    <testcase time="0.024" classname="tablas_survey" name="svy_tabla_var_segmento_media_escalar_con_segmento"/>
+    <testcase time="0.0839999999999996" classname="tablas_survey" name="svy_tabla_var_segmento_proporcion_de_categor_a_labelled"/>
+    <testcase time="0.024" classname="tablas_survey" name="svy_tabla_vars_segmento_proporcion_de_categor_a_factor"/>
+    <testcase time="0.0250000000000004" classname="tablas_survey" name="svy_tabla_vars_segmentos_proporcion_labelled_con_segmento"/>
+    <testcase time="0.081" classname="tablas_survey" name="svy_tabla_vars_segmentos_proporcion_labelled_con_segmento"/>
+    <testcase time="0.024" classname="tablas_survey" name="tabla_vars_segmentos_S3_generic_dispatches_correctly_for_tbl_svy"/>
+    <testcase time="0.00199999999999978" classname="tablas_survey" name="tabla_vars_segmentos_S3_generic_dispatches_correctly_for_tbl_svy"/>
+    <testcase time="0.0979999999999999" classname="tablas_survey" name="tabla_vars_segmentos_and_svy_tabla_vars_segmentos_produce_identical_results"/>
+    <testcase time="0.0110000000000001" classname="tablas_survey" name="tabla_vars_segmentos_and_svy_tabla_vars_segmentos_produce_identical_results"/>
+    <testcase time="0.00200000000000022" classname="tablas_survey" name="tabla_vars_segmentos_and_svy_tabla_vars_segmentos_produce_identical_results"/>
+    <testcase time="0.108" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_handles_multiple_variables"/>
+    <testcase time="0.121" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_handles_missings_with_prop_val"/>
+    <testcase time="0.0530000000000004" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_includes_confidence_intervals"/>
+    <testcase time="0.0509999999999997" classname="tablas_survey" name="tabla_vars_segmentos.survey.design2_despacha_via_metodo_S3"/>
+    <testcase time="0.00100000000000033" classname="tablas_survey" name="tabla_vars_segmentos.survey.design2_despacha_via_metodo_S3"/>
+    <testcase time="0.0279999999999996" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_numerica_incluye_mean_y_errores"/>
+    <testcase time="0.00200000000000022" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_numerica_incluye_mean_y_errores"/>
+    <testcase time="0.0499999999999998" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_soporta_tidyselect_en_vars_y_segmentos"/>
+    <testcase time="0.00200000000000022" classname="tablas_survey" name="tabla_vars_segmentos.tbl_svy_soporta_tidyselect_en_vars_y_segmentos"/>
+    <testcase time="0.004" classname="tablas_survey" name="svy_tabla_var_segmento_entrega_error_claro_si_variable_no_existe"/>
+    <testcase time="0.00199999999999978" classname="tablas_survey" name="svy_tabla_var_segmento_entrega_error_claro_si_variable_no_existe"/>
+    <testcase time="0.106" classname="tablas_survey" name="svy_tabla_vars_segmentos_permite_que_.vars_y_.segmentos_coincidan"/>
+    <testcase time="0.000999999999999446" classname="tablas_survey" name="svy_tabla_vars_segmentos_permite_que_.vars_y_.segmentos_coincidan"/>
+    <testcase time="0.00200000000000067" classname="tablas_survey" name="svy_tabla_vars_segmentos_permite_que_.vars_y_.segmentos_coincidan"/>
+    <testcase time="0.016" classname="tablas_survey" name="una_columna_llamada_total_no_interfiere_con_el_total_interno"/>
+    <testcase time="0.00199999999999978" classname="tablas_survey" name="una_columna_llamada_total_no_interfiere_con_el_total_interno"/>
+    <testcase time="0.0279999999999996" classname="tablas_survey" name="svy_tabla_vars_segmentos_acepta_survey.design2"/>
+    <testcase time="0.00100000000000033" classname="tablas_survey" name="svy_tabla_vars_segmentos_acepta_survey.design2"/>
+    <testcase time="0.00499999999999989" classname="tablas_survey" name="svy_tabla_vars_segmentos_rechaza_data.frame_sin_dise_o"/>
+    <testcase time="0.024" classname="tablas_survey" name="prop_coincide_con_survey_svymean"/>
+    <testcase time="0.032" classname="tablas_survey" name="casos_val_con_miss_es_la_suma_de_pesos_de_casos_v_lidos"/>
+    <testcase time="0.104" classname="tablas_survey" name="prop_val_es_NA_si_el_segmento_no_tiene_casos_v_lidos"/>
+    <testcase time="0.0529999999999999" classname="tablas_survey" name="diff_sig_se_calcula_cuando_vartype_incluye_ci"/>
+    <testcase time="0.0179999999999998" classname="tablas_survey" name="diff_sig_se_calcula_cuando_vartype_incluye_ci"/>
+  </testsuite>
+  <testsuite name="varnames_to_label" timestamp="2026-11-26T17:40:00Z" hostname="Cristians-MacBook-Pro.local" tests="17" skipped="0" failures="0" errors="0" time="0.157">
+    <testcase time="0.0200000000000005" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00C4&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.0140000000000002" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00D6&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00699999999999967" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00DC&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00E4&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.0110000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00F6&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00FC&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00DF&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00C6&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00699999999999967" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00E6&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00D8&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00699999999999967" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00F8&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00C5&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.00800000000000001" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix">
+      <system-out>unable to translate '&lt;U+00E5&gt;' to native encoding
+Backtrace:
+    x
+ 1. +-desuctools::varnames_to_label(df, pattern_detect = " \\d$", var_prefix = "p") at test-varnames_to_label.R:9:3
+ 2. | \-var_names[!var_detect_l] %&gt;% janitor::make_clean_names() at legacy-base/R/varnames_to_label.R:60:3
+ 3. \-janitor::make_clean_names(.)
+ 4.   \-snakecase::to_any_case(...)
+ 5.     \-base::lapply(...)
+ 6.       \-snakecase (local) FUN(X[[i]], ...)</system-out>
+    </testcase>
+    <testcase time="0.0120000000000005" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix"/>
+    <testcase time="0.00199999999999978" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix"/>
+    <testcase time="0.00100000000000033" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix"/>
+    <testcase time="0.0199999999999996" classname="varnames_to_label" name="varnames_to_label_pattern_and_prefix"/>
+  </testsuite>
+</testsuites>
