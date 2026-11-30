@@ -27,7 +27,7 @@ test_that("alch_create_df retorna NA si una pregunta no tiene respuesta", {
   # Busca en todas las var* en vez de solo la primera
   tiene_na <- any(vapply(
     df[var_cols],
-    function(x) any(is.na(x)),
+    function(x) anyNA(x),
     logical(1)
   ))
   testthat::expect_true(tiene_na)

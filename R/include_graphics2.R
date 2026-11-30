@@ -97,7 +97,7 @@ include_graphics_latex <- function(
       ".",
       file_ext(path)
     )
-    download.file(path, destfile = file_path)
+    download.file(path, destfile = file_path, mode = "wb")
     path <- file_path
   }
 
