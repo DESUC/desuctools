@@ -27,8 +27,13 @@ desuc_svy_se <- function(dsg, z) {
   se <- numeric(p)
   for (ini in seq(1L, p, by = bloque)) {
     j <- ini:min(p, ini + bloque - 1L)
-    v <- survey::svyrecvar(z[, j, drop = FALSE], dsg$cluster, dsg$strata,
-                           dsg$fpc, postStrata = dsg$postStrata)
+    v <- survey::svyrecvar(
+      z[, j, drop = FALSE],
+      dsg$cluster,
+      dsg$strata,
+      dsg$fpc,
+      postStrata = dsg$postStrata
+    )
     se[j] <- sqrt(diag(as.matrix(v)))
   }
   se
@@ -53,7 +58,14 @@ desuc_svy_factor <- function(codigos, x) {
 }
 
 # Columnas de error en el orden de `vartype`, con los nombres de srvyr.
-desuc_svy_vartype_cols <- function(nombre, est, se, vartype, q, transform = NULL) {
+desuc_svy_vartype_cols <- function(
+  nombre,
+  est,
+  se,
+  vartype,
+  q,
+  transform = NULL
+) {
   out <- list()
   for (vt in vartype) {
     if (vt == "ci") {
@@ -91,7 +103,14 @@ desuc_svy_q <- function(dsg, level) {
 }
 
 # Variable categórica: una fila por segmento x categoría.
-desuc_svy_tab_categorica <- function(dsg, seg_col, .var, vartype, level, casos_se = TRUE) {
+desuc_svy_tab_categorica <- function(
+  dsg,
+  seg_col,
+  .var,
+  vartype,
+  level,
+  casos_se = TRUE
+) {
   vartype <- desuc_svy_vartype(vartype)
   datos <- dsg[["variables"]]
   x <- datos[[.var]]
@@ -111,13 +130,17 @@ desuc_svy_tab_categorica <- function(dsg, seg_col, .var, vartype, level, casos_s
 
   for (d in seq_len(S)) {
     filas <- which(sg$i == d)
-    if (length(filas) == 0) next
+    if (length(filas) == 0) {
+      next
+    }
     cols <- (d - 1L) * K + seq_len(K)
     ind <- outer(x_i[filas], seq_len(K), "==") * 1
     # svytotal: colSums(x / prob)
     tot <- ind / prob[filas]
     casos[cols] <- colSums(tot)
-    if (casos_se) z_tot[filas, cols] <- tot
+    if (casos_se) {
+      z_tot[filas, cols] <- tot
+    }
     # svymean sobre el dominio: colSums(x * pweights / psum)
     psum <- sum(pw[filas])
     if (psum > 0) {
@@ -132,14 +155,28 @@ desuc_svy_tab_categorica <- function(dsg, seg_col, .var, vartype, level, casos_s
   q <- desuc_svy_q(dsg, level)
 
   tab <- list()
-  tab[[seg_col]] <- desuc_svy_factor(rep(sg$codigos, each = K), datos[[seg_col]])
+  tab[[seg_col]] <- desuc_svy_factor(
+    rep(sg$codigos, each = K),
+    datos[[seg_col]]
+  )
   tab[[.var]] <- desuc_svy_factor(rep(seq_len(K), times = S), x)
   tab$casos_unwt <- casos_unwt
   tab$casos <- casos
-  if (casos_se) tab$casos_se <- se_casos
+  if (casos_se) {
+    tab$casos_se <- se_casos
+  }
   tab$prop <- prop
-  tab <- c(tab, desuc_svy_vartype_cols("prop", prop, prop_se, vartype, q,
-                                       transform = desuc_svy_ci_xlogit))
+  tab <- c(
+    tab,
+    desuc_svy_vartype_cols(
+      "prop",
+      prop,
+      prop_se,
+      vartype,
+      q,
+      transform = desuc_svy_ci_xlogit
+    )
+  )
   tibble::as_tibble(tab)
 }
 
@@ -163,7 +200,9 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
 
   for (d in seq_len(S)) {
     filas <- which(sg$i == d)
-    if (length(filas) == 0) next
+    if (length(filas) == 0) {
+      next
+    }
     tot <- 1 / prob[filas]
     casos[d] <- sum(tot)
     z[filas, d] <- tot
@@ -184,7 +223,10 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
   se <- if (casos_se) {
     desuc_svy_se(dsg, z)
   } else {
-    c(rep(NA_real_, 2 * S), desuc_svy_se(dsg, z[, 2 * S + seq_len(S), drop = FALSE]))
+    c(
+      rep(NA_real_, 2 * S),
+      desuc_svy_se(dsg, z[, 2 * S + seq_len(S), drop = FALSE])
+    )
   }
   q <- desuc_svy_q(dsg, level)
 
@@ -192,10 +234,17 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
   tab[[seg_col]] <- desuc_svy_factor(sg$codigos, datos[[seg_col]])
   tab$casos_unwt <- casos_unwt
   tab$casos <- casos
-  if (casos_se) tab$casos_se <- se[seq_len(S)]
+  if (casos_se) {
+    tab$casos_se <- se[seq_len(S)]
+  }
   tab$casos_val <- casos_val
-  if (casos_se) tab$casos_val_se <- se[S + seq_len(S)]
+  if (casos_se) {
+    tab$casos_val_se <- se[S + seq_len(S)]
+  }
   tab$mean <- media
-  tab <- c(tab, desuc_svy_vartype_cols("mean", media, se[2 * S + seq_len(S)], vartype, q))
+  tab <- c(
+    tab,
+    desuc_svy_vartype_cols("mean", media, se[2 * S + seq_len(S)], vartype, q)
+  )
   tibble::as_tibble(tab)
 }

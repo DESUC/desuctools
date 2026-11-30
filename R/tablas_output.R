@@ -65,7 +65,10 @@ tabla_categoria <- function(.df, .var, .wt = NULL, miss = NULL) {
   if (!is.null(miss)) {
     # RULE-004: los códigos de `miss` (p. ej. 9) también se reconocen por su
     # etiqueta en variables labelled.
-    tab <- tabla_prop_val(tab, miss = c(miss, desuc_miss_etiquetas(v_pregunta, miss)))
+    tab <- tabla_prop_val(
+      tab,
+      miss = c(miss, desuc_miss_etiquetas(v_pregunta, miss))
+    )
   }
 
   # Orden de variables de salida
@@ -460,7 +463,11 @@ tabla_var_segmento <- function(
       w <- df_agg[["casos"]]
 
       niveles <- c(levels(tab$segmento_cat), "Total")
-      tab$segmento_cat <- factor(tab$segmento_cat, levels = niveles, exclude = NULL)
+      tab$segmento_cat <- factor(
+        tab$segmento_cat,
+        levels = niveles,
+        exclude = NULL
+      )
 
       tab_tot <- data.frame(
         segmento_cat = factor("Total", levels = niveles, exclude = NULL),

@@ -22,14 +22,15 @@
 #'
 #' @return tibble
 #'
-svy_tabla_var_segmento <- function(.df,
-                                   .var,
-                                   .segmento = NULL,
-                                   miss = NULL,
-                                   vartype = c('ci', 'se'),
-                                   level = 0.95,
-                                   casos_se = TRUE){
-
+svy_tabla_var_segmento <- function(
+  .df,
+  .var,
+  .segmento = NULL,
+  miss = NULL,
+  vartype = c('ci', 'se'),
+  level = 0.95,
+  casos_se = TRUE
+) {
   if (!.var %in% names(.df[["variables"]])) {
     stop("La variable '", .var, "' no existe en los datos.")
   }
@@ -46,9 +47,16 @@ svy_tabla_var_segmento <- function(.df,
     segmento_var <- "Total"
     segmento_lab <- "Total"
   } else {
-    .df[["variables"]][[seg_col]] <- forcats::as_factor(.df[["variables"]][[.segmento]])
+    .df[["variables"]][[seg_col]] <- forcats::as_factor(.df[["variables"]][[
+      .segmento
+    ]])
     segmento_var <- .segmento
-    segmento_lab <- attr(.df[["variables"]][[.segmento]], "label", exact = TRUE) %||% "-"
+    segmento_lab <- attr(
+      .df[["variables"]][[.segmento]],
+      "label",
+      exact = TRUE
+    ) %||%
+      "-"
   }
 
   v_pregunta <- .df[["variables"]][[.var]]
@@ -66,7 +74,14 @@ svy_tabla_var_segmento <- function(.df,
     .df[["variables"]][[.var]] <- v_fct
 
     if (inherits(.df, "survey.design2")) {
-      tab <- desuc_svy_tab_categorica(.df, seg_col, .var, vartype, level, casos_se = casos_se)
+      tab <- desuc_svy_tab_categorica(
+        .df,
+        seg_col,
+        .var,
+        vartype,
+        level,
+        casos_se = casos_se
+      )
     } else {
       # Otros diseños de srvyr (p. ej. pesos replicados): ruta srvyr.
       desuc_requiere_srvyr()
@@ -111,7 +126,13 @@ svy_tabla_var_segmento <- function(.df,
     .df[["variables"]][[".desuc_val"]] <- ifelse(es_valido, v_num, NA_real_)
 
     if (inherits(.df, "survey.design2")) {
-      tab <- desuc_svy_tab_media(.df, seg_col, vartype, level, casos_se = casos_se)
+      tab <- desuc_svy_tab_media(
+        .df,
+        seg_col,
+        vartype,
+        level,
+        casos_se = casos_se
+      )
     } else {
       desuc_requiere_srvyr()
       tab <- .df |>
@@ -155,7 +176,9 @@ svy_tabla_var_segmento <- function(.df,
       # RULE-015: dentro de cada segmento, contra la primera categoría válida.
       tab <- tab |>
         tidyr::nest(.by = "segmento_cat") |>
-        dplyr::mutate(data = purrr::map(data, \(x) svy_diff_sig(x, miss = miss_todos))) |>
+        dplyr::mutate(
+          data = purrr::map(data, \(x) svy_diff_sig(x, miss = miss_todos))
+        ) |>
         tidyr::unnest(data)
     } else {
       # RULE-015: en medias (una fila por segmento), contra el primer segmento.
@@ -164,8 +187,14 @@ svy_tabla_var_segmento <- function(.df,
   }
 
   # Orden de variables de salida
-  col_orden <- c("segmento_var", "segmento_lab", "segmento_cat",
-                 "pregunta_var", "pregunta_lab", "pregunta_cat")
+  col_orden <- c(
+    "segmento_var",
+    "segmento_lab",
+    "segmento_cat",
+    "pregunta_var",
+    "pregunta_lab",
+    "pregunta_cat"
+  )
 
   col_adicionales <- setdiff(names(tab), col_orden)
 
@@ -204,16 +233,19 @@ svy_tabla_var_segmento <- function(.df,
 #' @return tibble
 #'
 #' @export
-svy_tabla_vars_segmentos <- function(.df,
-                                     .vars,
-                                     .segmentos = NULL,
-                                     miss = NULL,
-                                     vartype = c('ci', 'se'),
-                                     level = 0.95,
-                                     casos_se = TRUE) {
-
+svy_tabla_vars_segmentos <- function(
+  .df,
+  .vars,
+  .segmentos = NULL,
+  miss = NULL,
+  vartype = c('ci', 'se'),
+  level = 0.95,
+  casos_se = TRUE
+) {
   if (!inherits(.df, c('tbl_svy', 'survey.design2'))) {
-    stop("Se necesita un data.frame con diseno complejo (`tbl_svy` o `survey.design2`).")
+    stop(
+      "Se necesita un data.frame con diseno complejo (`tbl_svy` o `survey.design2`)."
+    )
   }
 
   tabla_vars_segmentos(
@@ -330,11 +362,10 @@ tabla_vars_segmentos.survey.design2 <- function(
 #' @return data.frame
 #'
 #' @export
-svy_diff_sig <- function(.df, miss = NULL){
-
+svy_diff_sig <- function(.df, miss = NULL) {
   var_name <- colnames(.df)
 
-  if(sum(stringr::str_detect(var_name, "_upp$|_low$")) != 2) {
+  if (sum(stringr::str_detect(var_name, "_upp$|_low$")) != 2) {
     stop("Se necesita el intervalo de confianza con variables '_upp' y '_low'")
   }
 
@@ -359,13 +390,17 @@ svy_diff_sig <- function(.df, miss = NULL){
     desuc_is_missing_category(.df[["pregunta_cat"]], miss = miss)
   }
 
-  valido <- !es_miss & !is.na(val_count) & val_count > 0 &
-    !is.na(val_low) & !is.na(val_upp)
+  valido <- !es_miss &
+    !is.na(val_count) &
+    val_count > 0 &
+    !is.na(val_low) &
+    !is.na(val_upp)
 
   diff_sig <- rep(NA, n)
   ref <- which(valido)[1]
   if (!is.na(ref)) {
-    diff_sig[valido] <- val_low[valido] > val_upp[ref] | val_upp[valido] < val_low[ref]
+    diff_sig[valido] <- val_low[valido] > val_upp[ref] |
+      val_upp[valido] < val_low[ref]
     diff_sig[ref] <- FALSE
   }
 
@@ -376,6 +411,9 @@ svy_diff_sig <- function(.df, miss = NULL){
 
 desuc_requiere_srvyr <- function() {
   if (!requireNamespace("srvyr", quietly = TRUE)) {
-    stop("Este dise\u00f1o no es `survey.design2`: se necesita el paquete 'srvyr'.", call. = FALSE)
+    stop(
+      "Este dise\u00f1o no es `survey.design2`: se necesita el paquete 'srvyr'.",
+      call. = FALSE
+    )
   }
 }

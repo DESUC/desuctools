@@ -159,7 +159,7 @@ chunk_size <- function(...) {
 
   fmt <- rmarkdown::pdf_document(...)
 
-  fmt$knitr$knit_hooks$size = function(before, options, envir) {
+  fmt$knitr$knit_hooks$size <- function(before, options, envir) {
     if (before) {
       return(paste0("\n \\", options$size, "\n\n"))
     } else {

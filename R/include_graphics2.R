@@ -38,8 +38,9 @@
 include_graphics2 <- function(
   path,
   alt_path = NULL,
-  handler = function(path)
-    knitr::asis_output(paste("View", tools::file_ext(path), "at", path)),
+  handler = function(path) {
+    knitr::asis_output(paste("View", tools::file_ext(path), "at", path))
+  },
   ...
 ) {
   if (knitr::is_latex_output()) {
@@ -65,8 +66,9 @@ include_graphics2 <- function(
 include_graphics_latex <- function(
   path,
   alt_path = NULL,
-  handler = function(path)
-    knitr::asis_output(paste("View", tools::file_ext(path), "at", path)),
+  handler = function(path) {
+    knitr::asis_output(paste("View", tools::file_ext(path), "at", path))
+  },
   ...
 ) {
   # Estados posibles: "valida" | "alternativa" | "sin_alternativa".
@@ -85,7 +87,9 @@ include_graphics_latex <- function(
       "downloadFigs4latex_",
       file_path_sans_ext(current_input())
     )
-    if (!dir.exists(dir_path)) dir.create(dir_path)
+    if (!dir.exists(dir_path)) {
+      dir.create(dir_path)
+    }
     file_path <- paste0(
       dir_path,
       "/",
