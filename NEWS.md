@@ -19,6 +19,9 @@
   ("-88-No sabe"), que antes perdían el signo. Es unas 500 veces más rápida con 100 mil casos.
 * `edad_rut()` acepta fecha-hora (`POSIXct`), que antes daba edades de millones de años, y devuelve
   `NA` si la fecha es `NA`, en vez de detenerse. Es unas 150 veces más rápida con 100 mil casos.
+* `svy_tabla_vars_segmentos()` entrega siempre `NaN` en `prop_low` y `prop_upp`, y `NA` en
+  `diff_sig`, si una categoría reúne el 100% del segmento. Antes el intervalo era `NaN` o [1, 1]
+  según el redondeo de cada plataforma.
 * Se repone `svy_tabla_var_segmentos()`, retirada en 2023 y todavía usada en scripts de proyectos.
   Está obsoleta: emite un warning y entrega la tabla de `svy_tabla_vars_segmentos()`.
 

@@ -97,6 +97,19 @@ desuc_svy_ci_xlogit <- function(p, se, q) {
   list(low = expit(eta + se_eta * q[1]), upp = expit(eta + se_eta * q[2]))
 }
 
+# El intervalo xlogit no está definido con proporciones 0 o 1. La suma de
+# ponderadores puede dar 1 +/- 1e-16 según la plataforma, y entonces el
+# intervalo sale NaN o [1, 1] por azar: se deja siempre en NaN.
+desuc_svy_ic_degenerado <- function(tab) {
+  if ("prop_low" %in% names(tab)) {
+    extremo <- tab$prop < 1e-12 | tab$prop > 1 - 1e-12
+    extremo <- extremo & !is.na(extremo)
+    tab$prop_low[extremo] <- NaN
+    tab$prop_upp[extremo] <- NaN
+  }
+  tab
+}
+
 desuc_svy_q <- function(dsg, level) {
   a <- (1 - level) / 2
   stats::qt(c(a, 1 - a), df = survey::degf(dsg))

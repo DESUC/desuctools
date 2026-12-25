@@ -14,6 +14,13 @@ for (nd in names(svy_dis)) {
       # diff_sig cambia por decisión (Q-015); se prueba aparte.
       obtenido$diff_sig <- NULL
       esperado$diff_sig <- NULL
+      # Con prop = 1, srvyr daba NaN o [1, 1] según el redondeo de la
+      # plataforma. Ahora es siempre NaN; se prueba aparte.
+      if ("prop_low" %in% names(esperado)) {
+        uno <- which(esperado$prop > 1 - 1e-12)
+        esperado$prop_low[uno] <- NaN
+        esperado$prop_upp[uno] <- NaN
+      }
       expect_equal(obtenido, esperado, tolerance = 1e-10)
     })
   }

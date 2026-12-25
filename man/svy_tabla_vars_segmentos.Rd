@@ -55,3 +55,7 @@ variable \code{.vars}.
 
 Puede procesar varias variables y segmentos a la vez.
 }
+\details{
+El intervalo de \code{prop} no está definido si la proporción es 0 o 1: \code{prop_low} y \code{prop_upp}
+son \code{NaN} y \code{diff_sig} es \code{NA}.
+}

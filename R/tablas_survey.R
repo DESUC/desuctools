@@ -109,6 +109,8 @@ svy_tabla_var_segmento <- function(
         )
     }
 
+    tab <- desuc_svy_ic_degenerado(tab)
+
     if (!is.null(miss)) {
       # Para variables labelled, los códigos de `miss` (p.ej. 9) deben
       # reconocerse también por su etiqueta una vez convertidos a factor.
@@ -245,6 +247,10 @@ svy_tabla_var_segmento <- function(
 #'   * `n_upm`: número de unidades primarias de muestreo con casos en el segmento.
 #'
 #'   En variables numéricas las tres columnas consideran solo los casos válidos.
+#'
+#' @details
+#' El intervalo de `prop` no está definido si la proporción es 0 o 1: `prop_low` y `prop_upp`
+#' son `NaN` y `diff_sig` es `NA`.
 #'
 #' @importFrom rlang enquo
 #' @importFrom tidyselect eval_select
