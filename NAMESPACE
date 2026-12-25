@@ -13,6 +13,7 @@ export(alch_get_survey_responses)
 export(alch_read_spss)
 export(chunk_size)
 export(comuna_orden)
+export(deff_kish)
 export(digitos_entero)
 export(edad_rut)
 export(edu_es_educacion_adulto)
@@ -33,13 +34,15 @@ export(gg_bar_3_niveles_stack)
 export(include_graphics2)
 export(is_email)
 export(kable_desuc)
+export(moe_mean)
+export(moe_prop)
 export(rec_cat_5a3)
 export(rec_cat_7a3)
 export(rec_cdf)
 export(rec_labelled)
 export(rec_nse_aim2023)
-export(rec_ortografia)
 export(region_orden)
+export(repartir_enteros)
 export(rev_niveles)
 export(rut_informacion)
 export(sg_date)
@@ -50,10 +53,12 @@ export(str_collapse)
 export(str_entre)
 export(str_entre_parentesis)
 export(svy_diff_sig)
+export(svy_tabla_var_segmentos)
 export(svy_tabla_vars_segmentos)
 export(tabla_categorias)
 export(tabla_columnas)
 export(tabla_vars_segmentos)
+export(tasas_aapor)
 export(varnames_to_label)
 import(dplyr)
 import(ggplot2)
@@ -74,7 +79,6 @@ importFrom(dplyr,
 importFrom(forcats,
   as_factor,
   fct_na_value_to_level,
-  fct_recode,
   fct_reorder2
 )
 importFrom(haven,
@@ -94,20 +98,14 @@ importFrom(knitr,
   kable
 )
 importFrom(labelled,
-  "var_label<-",
   labelled,
   var_label
 )
-importFrom(lubridate,
-  date_decimal,
-  interval,
-  year
-)
+importFrom(lubridate,date_decimal)
 importFrom(purrr,
   list_flatten,
   list_rbind,
   map,
-  map_chr,
   reduce
 )
 importFrom(rlang,

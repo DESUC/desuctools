@@ -17,6 +17,7 @@
 #' @param vartype chr vector. Tipo de error para estimaciones (`ci`, `se`, etc.).
 #' @param level double. Nivel de significancia para intervalos de confianza
 #' @param casos_se logical. Si es `FALSE`, omite `casos_se` y `casos_val_se` (más rápido).
+#' @param deff logical. Si es `TRUE`, agrega `deff`, `gl` y `n_upm`.
 #'
 #' @importFrom rlang %||% .data
 #'
@@ -29,8 +30,15 @@ svy_tabla_var_segmento <- function(
   miss = NULL,
   vartype = c('ci', 'se'),
   level = 0.95,
-  casos_se = TRUE
+  casos_se = TRUE,
+  deff = FALSE
 ) {
+  if (deff && !inherits(.df, "survey.design2")) {
+    stop(
+      "`deff = TRUE` solo est\u00e1 disponible para dise\u00f1os `survey.design2`.",
+      call. = FALSE
+    )
+  }
   if (!.var %in% names(.df[["variables"]])) {
     stop("La variable '", .var, "' no existe en los datos.")
   }
@@ -80,7 +88,8 @@ svy_tabla_var_segmento <- function(
         .var,
         vartype,
         level,
-        casos_se = casos_se
+        casos_se = casos_se,
+        deff = deff
       )
     } else {
       # Otros diseños de srvyr (p. ej. pesos replicados): ruta srvyr.
@@ -131,7 +140,8 @@ svy_tabla_var_segmento <- function(
         seg_col,
         vartype,
         level,
-        casos_se = casos_se
+        casos_se = casos_se,
+        deff = deff
       )
     } else {
       desuc_requiere_srvyr()
@@ -212,8 +222,7 @@ svy_tabla_var_segmento <- function(
 #' `level`de significancia entre las categorías de respuesta de la
 #' variable `.vars`.
 #'
-#' A diferencia de svy_tabla_var_segmentos, esta funcion puede procesar varias variables
-#' y segmentos a la vez.
+#' Puede procesar varias variables y segmentos a la vez.
 #'
 #' @name svy_tabla_vars_segmentos
 #'
@@ -226,6 +235,16 @@ svy_tabla_var_segmento <- function(
 #' @param casos_se logical. Si es `FALSE`, omite las columnas `casos_se` y
 #'   `casos_val_se` y no calcula esos errores estándar, lo que acelera el cálculo.
 #'   Por defecto `TRUE`.
+#' @param deff logical. Si es `TRUE`, agrega tres columnas para evaluar la precisión de cada
+#'   estimación. Por defecto `FALSE`. Solo para diseños `survey.design2`.
+#'   * `deff`: efecto de diseño de `prop` o `mean`. Compara la varianza estimada con la de una
+#'     muestra aleatoria simple con reemplazo del mismo tamaño dentro del segmento, igual que
+#'     `survey::svymean(deff = "replace")`. Es `NA` si no hay variabilidad.
+#'   * `gl`: grados de libertad del segmento, UPM menos estratos con casos. Los intervalos de
+#'     confianza no usan este valor, sino los grados de libertad del diseño completo.
+#'   * `n_upm`: número de unidades primarias de muestreo con casos en el segmento.
+#'
+#'   En variables numéricas las tres columnas consideran solo los casos válidos.
 #'
 #' @importFrom rlang enquo
 #' @importFrom tidyselect eval_select
@@ -240,7 +259,8 @@ svy_tabla_vars_segmentos <- function(
   miss = NULL,
   vartype = c('ci', 'se'),
   level = 0.95,
-  casos_se = TRUE
+  casos_se = TRUE,
+  deff = FALSE
 ) {
   if (!inherits(.df, c('tbl_svy', 'survey.design2'))) {
     stop(
@@ -255,7 +275,36 @@ svy_tabla_vars_segmentos <- function(
     miss = miss,
     vartype = vartype,
     level = level,
-    casos_se = casos_se
+    casos_se = casos_se,
+    deff = deff
+  )
+}
+
+#' @title Tabla con intervalos de confianza (obsoleta)
+#'
+#' @description
+#' Nombre anterior de [svy_tabla_vars_segmentos()], retirado en 2023. Se repone para que los
+#' scripts que lo usan sigan funcionando. Emite un warning de obsolescencia y entrega la
+#' tabla de la función actual, por lo que las columnas y el tratamiento de los `NA` son los de
+#' `svy_tabla_vars_segmentos()`.
+#'
+#' @param .df `tbl_svy` o `survey.design2`, data.frame con diseño de encuesta.
+#' @param .var Variable de interés.
+#' @param .segmentos `vars()` o `c()`. Variables por las que se quiere segmentar `.var`.
+#' @param ... Otros argumentos de [svy_tabla_vars_segmentos()], como `level` o `miss`.
+#'
+#' @return tibble
+#'
+#' @keywords internal
+#' @export
+svy_tabla_var_segmentos <- function(.df, .var, .segmentos = NULL, ...) {
+  .Deprecated("svy_tabla_vars_segmentos", package = "desuctools")
+
+  svy_tabla_vars_segmentos(
+    .df = .df,
+    .vars = {{ .var }},
+    .segmentos = {{ .segmentos }},
+    ...
   )
 }
 
@@ -263,6 +312,8 @@ svy_tabla_vars_segmentos <- function(
 #' @rdname tabla_vars_segmentos
 #' @param casos_se logical. Con diseño complejo, si es `FALSE` omite `casos_se` y
 #'   `casos_val_se`.
+#' @param deff logical. Con diseño `survey.design2`, si es `TRUE` agrega `deff`, `gl` y
+#'   `n_upm`. Ver [svy_tabla_vars_segmentos()].
 #' @param vartype chr vector. Tipo de error para estimaciones de encuesta.
 #' @param level double. Nivel de confianza para intervalos.
 tabla_vars_segmentos.tbl_svy <- function(
@@ -273,6 +324,7 @@ tabla_vars_segmentos.tbl_svy <- function(
   vartype = c("ci", "se"),
   level = 0.95,
   casos_se = TRUE,
+  deff = FALSE,
   ...
 ) {
   vars <- desuc_eval_select_names(
@@ -300,7 +352,8 @@ tabla_vars_segmentos.tbl_svy <- function(
             miss = miss,
             vartype = vartype,
             level = level,
-            casos_se = casos_se
+            casos_se = casos_se,
+            deff = deff
           )
         }
       )
@@ -323,6 +376,7 @@ tabla_vars_segmentos.survey.design2 <- function(
   vartype = c("ci", "se"),
   level = 0.95,
   casos_se = TRUE,
+  deff = FALSE,
   ...
 ) {
   tabla_vars_segmentos.tbl_svy(
@@ -332,7 +386,8 @@ tabla_vars_segmentos.survey.design2 <- function(
     miss = miss,
     vartype = vartype,
     level = level,
-    casos_se = casos_se
+    casos_se = casos_se,
+    deff = deff
   )
 }
 

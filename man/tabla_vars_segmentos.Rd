@@ -27,6 +27,7 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
   vartype = c("ci", "se"),
   level = 0.95,
   casos_se = TRUE,
+  deff = FALSE,
   ...
 )
 
@@ -38,6 +39,7 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
   vartype = c("ci", "se"),
   level = 0.95,
   casos_se = TRUE,
+  deff = FALSE,
   ...
 )
 }
@@ -62,6 +64,9 @@ tabla_vars_segmentos(.df, .vars, .segmentos = NULL, ...)
 
 \item{casos_se}{logical. Con diseño complejo, si es \code{FALSE} omite \code{casos_se} y
 \code{casos_val_se}.}
+
+\item{deff}{logical. Con diseño \code{survey.design2}, si es \code{TRUE} agrega \code{deff}, \code{gl} y
+\code{n_upm}. Ver \code{\link[=svy_tabla_vars_segmentos]{svy_tabla_vars_segmentos()}}.}
 }
 \value{
 tibble

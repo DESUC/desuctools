@@ -1,3 +1,51 @@
+# desuctools 0.3.0
+
+## Cambios incompatibles
+
+* Se eliminan `rec_ortografia()`, que no tenía uso, y el dataset `corpus_rae`, que solo usaba esa
+  función.
+* `rec_cdf()` clasifica tres códigos que antes quedaban en `NA`: 2111 y 2112 (rechazo del hogar y
+  del seleccionado) son 21, rechazo, y 240 es 22, no contacto (código DESUC, equivalente a 2.21 de
+  AAPOR). **Las tablas de disposición final de bases con esos códigos cambian.** Los demás códigos
+  sin grupo, como 201, siguen en `NA`, ahora con un warning que los nombra. También acepta códigos
+  como texto.
+* `rec_labelled()` falla con un mensaje claro si un nombre de `ls_niveles` no tiene la forma
+  "valor-Etiqueta". Antes generaba etiquetas `NA` sin aviso.
+
+## Corrección de errores
+
+* `rec_labelled()` ya no se detiene con valores sin categoría: quedan en `NA`, con un warning que
+  los nombra. Los `NA` sin entrada en `ls_niveles` se mantienen. Acepta códigos finales negativos
+  ("-88-No sabe"), que antes perdían el signo. Es unas 500 veces más rápida con 100 mil casos.
+* `edad_rut()` acepta fecha-hora (`POSIXct`), que antes daba edades de millones de años, y devuelve
+  `NA` si la fecha es `NA`, en vez de detenerse. Es unas 150 veces más rápida con 100 mil casos.
+* Se repone `svy_tabla_var_segmentos()`, retirada en 2023 y todavía usada en scripts de proyectos.
+  Está obsoleta: emite un warning y entrega la tabla de `svy_tabla_vars_segmentos()`.
+
+## Funciones y argumentos nuevos
+
+* `moe_prop()` y `moe_mean()`: margen de error muestral de proporciones y medias, con corrección de
+  población finita y efecto de diseño.
+* `deff_kish()`: efecto de diseño por desigualdad de los ponderadores. No considera la
+  conglomeración.
+* `repartir_enteros()`: reparte un total en enteros proporcionales por el método del mayor resto,
+  con un mínimo opcional por grupo.
+* `tasas_aapor()`: tasas de respuesta, cooperación, rechazo y contacto de AAPOR. El argumento
+  `tabla` traduce códigos propios del cuestionario y `e` no tiene valor por defecto.
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` tienen el argumento `deff`. Con
+  `deff = TRUE` agregan `deff`, `gl` (grados de libertad) y `n_upm` de cada segmento. Solo para
+  diseños `survey.design2`.
+* `alch_create_df()` tiene los argumentos `expandir` y `sep`. Con `expandir = TRUE` crea una columna
+  por subpregunta y une las respuestas múltiples en un texto. Por defecto no cambia la salida.
+* `format_clp()`, `format_dinero()` y `format_num()` tienen el argumento `trim`. Con `trim = TRUE`
+  no se rellena con espacios.
+
+## Tests
+
+* Tests para todo lo anterior. `deff`, `gl` y `n_upm` se contrastan con el paquete `survey`.
+* Se actualizan dos tests que fallaban: la descarga binaria de `include_graphics2()` y el HTML de
+  `kable_desuc()`, que cambió con las versiones nuevas de `knitr`.
+
 # desuctools 0.2.0.9006
 
 * **Cambio incompatible:** `regiones_y_comunas` queda solo con información administrativa (13

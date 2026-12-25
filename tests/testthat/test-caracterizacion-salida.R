@@ -62,7 +62,11 @@ test_that("RULE-057: kable_desuc HTML usa 1 decimal, ',' decimal, '.' de miles y
   expect_match(out, "1.234,6", fixed = TRUE)
   expect_match(out, "2,0", fixed = TRUE)
   expect_match(out, "font-size: 8px", fixed = TRUE)
-  expect_snapshot(cat(out))
+  # Las versiones nuevas de knitr agregan scope="col" a <th>.
+  expect_snapshot(
+    cat(out),
+    transform = \(x) gsub(' scope="col"', "", x, fixed = TRUE)
+  )
 })
 
 test_that("RULE-057: kable_desuc LaTeX con booktabs, caption y hold_position", {
@@ -242,8 +246,8 @@ test_that("RULE-061: include_graphics2 en LaTeX descarga alt_path remoto a downl
     llamadas[[1]]$destfile,
     "downloadFigs4latex_informe/fig1.png"
   )
-  # Sin mode = "wb" (comportamiento actual, ver RULE-061).
-  expect_identical(llamadas[[1]]$args, list())
+  # Con mode = "wb": sin él, Windows corrompe las imágenes (RULE-061).
+  expect_identical(llamadas[[1]]$args, list(mode = "wb"))
 })
 
 # gg_bar_3_niveles_stack --------------------------------------------------

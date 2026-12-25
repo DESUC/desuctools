@@ -1,5 +1,5 @@
 # Tests de caracterización: códigos de disposición final AAPOR
-# (R/rec_codigos_aapor.R). Fijan el comportamiento ACTUAL (legacy).
+# (R/rec_codigos_aapor.R).
 
 etiquetas_cdf <- c(
   "I - Entrevistas Completas" = 11L,
@@ -13,7 +13,10 @@ etiquetas_cdf <- c(
 )
 
 test_that("RULE-030: rec_cdf agrupa por decena y por centena (400-499)", {
-  x <- rec_cdf(c(110, 120, 211, 225, 236, 318, 390, 463, 500, NA))
+  expect_warning(
+    x <- rec_cdf(c(110, 120, 211, 225, 236, 318, 390, 463, 500, NA)),
+    "quedan en NA: 500$"
+  )
 
   expect_identical(
     as.integer(unclass(x)),
@@ -21,22 +24,40 @@ test_that("RULE-030: rec_cdf agrupa por decena y por centena (400-499)", {
   )
 })
 
-test_that("RULE-030: rec_cdf deja 2111 y 2112 como NA", {
-  # defecto conocido: RULE-030 (cambia en Fase 2)
-  # La documentación los lista como rechazos, pero 2111 %/% 10 = 211.
-  x <- rec_cdf(c(2111, 2112))
+test_that("RULE-030: 2111 y 2112 son rechazo, y 240 es no contacto", {
+  expect_no_warning(x <- rec_cdf(c(2111, 2112, 240)))
 
-  expect_identical(as.integer(unclass(x)), c(NA_integer_, NA_integer_))
+  expect_identical(as.integer(unclass(x)), c(21L, 21L, 22L))
 })
 
-test_that("RULE-030: rec_cdf deja NA los códigos 32x-38x y los no reconocidos", {
-  # defecto conocido: RULE-030 (cambia en Fase 2)
-  x <- rec_cdf(c(320, 350, 389, 100, 130, 0, 399, 400, 499))
+test_that("RULE-030: los códigos sin grupo quedan en NA y se nombran en un warning", {
+  expect_warning(
+    x <- rec_cdf(c(320, 350, 389, 100, 130, 0, 201, 2113, 399, 400, 499)),
+    "quedan en NA: 0, 100, 130, 201, 320, 350, 389, 2113",
+    fixed = TRUE
+  )
 
   expect_identical(
     as.integer(unclass(x)),
-    c(NA, NA, NA, NA, NA, NA, 39L, 40L, 40L)
+    c(rep(NA, 8), 39L, 40L, 40L)
   )
+})
+
+test_that("rec_cdf acepta texto, factor y labelled; un NA de entrada no avisa", {
+  esperado <- c(21L, 11L, NA)
+  valores <- c(2111, 110, NA)
+
+  expect_no_warning({
+    chr <- rec_cdf(as.character(valores))
+    fct <- rec_cdf(factor(valores))
+    lab <- rec_cdf(haven::labelled(valores, c(Completa = 110)))
+  })
+  expect_identical(as.integer(unclass(chr)), esperado)
+  expect_identical(as.integer(unclass(fct)), esperado)
+  expect_identical(as.integer(unclass(lab)), esperado)
+
+  expect_warning(x <- rec_cdf(c("110", "abc")), "abc", fixed = TRUE)
+  expect_identical(as.integer(unclass(x)), c(11L, NA))
 })
 
 test_that("RULE-030: rec_cdf devuelve haven_labelled entero con 8 etiquetas fijas", {

@@ -1,6 +1,6 @@
 # Tests de caracterización: recodificación (R/rec_variables.R,
 # R/rec_labelled.R, R/rec_nse_aim2023.R, R/rev_niveles.R,
-# R/fct_case_when.R, R/rec_ortografia.R, R/varnames_to_label.R).
+# R/fct_case_when.R, R/varnames_to_label.R).
 #
 # Fijan el comportamiento ACTUAL (legacy).
 
@@ -72,18 +72,18 @@ test_that("RULE-026: rec_labelled gana la primera categoría que contiene el val
   expect_identical(as.numeric(unclass(out)), c(1, 1, 2))
 })
 
-test_that("RULE-026: rec_labelled aborta con un valor no mapeado o un NA sin entrada", {
-  # defecto conocido: RULE-026 (cambia en Fase 2)
-  expect_error(
-    rec_labelled(c(1, 7), list("1-AB" = 1:2)),
-    "Result must be length 1, not 0",
+test_that("RULE-026: rec_labelled deja NA y avisa con un valor no mapeado", {
+  expect_warning(
+    out <- rec_labelled(c(1, 7, 5, 7), list("1-AB" = 1:2)),
+    "quedan en NA: 5, 7",
     fixed = TRUE
   )
-  expect_error(
-    rec_labelled(c(1, NA), list("1-AB" = 1:2)),
-    "Result must be length 1, not 0",
-    fixed = TRUE
-  )
+  expect_identical(as.numeric(unclass(out)), c(1, NA, NA, NA))
+})
+
+test_that("RULE-026: rec_labelled mantiene los NA sin warning si no tienen entrada", {
+  expect_no_warning(out <- rec_labelled(c(1, NA), list("1-AB" = 1:2)))
+  expect_identical(as.numeric(unclass(out)), c(1, NA))
 })
 
 # rec_nse_aim2023 ---------------------------------------------------------
@@ -345,26 +345,6 @@ test_that("RULE-031: fct_case_when usa los niveles de un lado derecho factor y T
 
 test_that("RULE-031: fct_case_when sin argumentos falla", {
   expect_error(fct_case_when())
-})
-
-# rec_ortografia ----------------------------------------------------------
-
-test_that("RULE-059: rec_ortografia corrige con distancia <= 2 y deja palabras sin candidato", {
-  expect_identical(
-    rec_ortografia(c("pais", "arbol", "xyzqwk")),
-    c("país", "árbol", "xyzqwk")
-  )
-})
-
-test_that("RULE-059: rec_ortografia con diccionario propio prefiere la primera palabra", {
-  expect_identical(
-    rec_ortografia(
-      c("cosa", "caza", "zzzzzz"),
-      sorted_words = c("casa", "caza")
-    ),
-    c("casa", "caza", "zzzzzz")
-  )
-  expect_identical(rec_ortografia(character(0)), character(0))
 })
 
 # varnames_to_label -------------------------------------------------------

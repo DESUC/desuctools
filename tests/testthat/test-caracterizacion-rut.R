@@ -50,13 +50,41 @@ test_that("RULE-033: edad_rut acepta fecha_referencia por fila y recicla con war
   expect_identical(out, c(34L, 58L, 34L))
 })
 
-test_that("RULE-033: edad_rut aborta si fecha_referencia es NA y hay RUT válido", {
-  # defecto conocido: RULE-033 edad_rut NA fecha (cambia en Fase 2)
-  expect_error(
-    edad_rut(20000000, as.Date(NA)),
-    "missing value where TRUE/FALSE needed",
-    fixed = TRUE
+test_that("RULE-033: edad_rut devuelve NA si fecha_referencia es NA", {
+  expect_identical(edad_rut(20000000, as.Date(NA)), NA_integer_)
+  expect_identical(
+    edad_rut(c(20000000, 20000000), as.Date(c(NA, "2024-06-30"))),
+    c(NA, edad_rut(20000000, as.Date("2024-06-30")))
   )
+})
+
+test_that("RULE-033: edad_rut con fecha-hora da la misma edad que con la fecha", {
+  fecha <- as.Date("2024-01-31")
+  esperado <- edad_rut(c(20000000, 5000000), fecha)
+
+  expect_identical(
+    edad_rut(c(20000000, 5000000), as.POSIXct("2024-01-31", tz = "UTC")),
+    esperado
+  )
+  expect_identical(
+    edad_rut(c(20000000, 5000000), as.POSIXlt("2024-01-31 23:30", tz = "UTC")),
+    esperado
+  )
+})
+
+test_that("RULE-033: edad_rut usa el día en la zona horaria de la fecha-hora", {
+  # A las 23:00 de la víspera en Santiago, en UTC ya es el día del cumpleaños.
+  rut <- 10000000
+  dias <- seq(as.Date("2024-01-01"), as.Date("2024-12-31"), by = "day")
+  edades <- edad_rut(rep(rut, length(dias)), dias)
+  cumple <- dias[which(diff(edades) == 1) + 1]
+  vispera <- as.POSIXct(
+    paste(cumple - 1, "23:00:00"),
+    tz = "America/Santiago"
+  )
+
+  expect_length(cumple, 1)
+  expect_identical(edad_rut(rut, vispera), edad_rut(rut, cumple - 1))
 })
 
 # rut_informacion ---------------------------------------------------------

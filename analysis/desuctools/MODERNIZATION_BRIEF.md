@@ -347,6 +347,7 @@ Cada pregunta la decide una persona antes de que empiece la fase indicada. Marca
 - [x] **Q-021 (RULE-021, Fase 1).** Revisión: la matriz debe coincidir con el manual. Dos celdas difieren de la lámina 14: Técnica/Univ incompleta × Empleados de oficina, YPCE7 (código C1a, manual C1b); Univ completa × Oficiales, operarios y artesanos, YPCE2 (código D, manual C3). Por confirmar: corregir ambas al valor del manual.
   - **Decisión (2026-11-26):** ambas celdas se corrigen al valor de la lámina 14 (C1b y C3), con un test de las 210 celdas.
 - [ ] **Q-030 (RULE-030, Fase 2).** Revisión: incorrecta, sin nota. Por decidir: ¿2111 y 2112 cuentan como Rechazo (21)?, ¿qué hacer con 32x–38x?, ¿la etiqueta es "OH" o "UO"?
+  - **Decisión parcial (2026-12-25):** 2111 y 2112 son Rechazo (21) y 240 es No contacto (22): es un código DESUC, equivalente a 2.21 de AAPOR 2023. Los códigos sin grupo quedan en NA con un warning. Siguen por decidir 201, 32x–38x y la etiqueta "OH" o "UO".
 
 **Decisiones de contrato y de alcance**
 

@@ -102,6 +102,23 @@ desuc_svy_q <- function(dsg, level) {
   stats::qt(c(a, 1 - a), df = survey::degf(dsg))
 }
 
+# Grados de libertad y número de UPM de las filas de un dominio, como
+# survey::degf() sobre el subconjunto.
+desuc_svy_gl_upm <- function(dsg, filas) {
+  filas <- filas[is.finite(dsg$prob[filas])]
+  upm <- length(unique(dsg$cluster[filas, 1]))
+  c(gl = upm - length(unique(dsg$strata[filas, 1])), n_upm = upm)
+}
+
+# Efecto de diseño contra una muestra aleatoria simple con reemplazo
+# (survey::svymean(deff = "replace")). `var_pob` es la varianza ponderada con
+# denominador sum(w) y `n` los casos con peso del dominio.
+desuc_svy_deff <- function(se, var_pob, n) {
+  out <- se^2 / (var_pob / (n - 1))
+  out[!is.finite(out) | n < 2 | var_pob < 1e-15] <- NA_real_
+  out
+}
+
 # Variable categórica: una fila por segmento x categoría.
 desuc_svy_tab_categorica <- function(
   dsg,
@@ -109,7 +126,8 @@ desuc_svy_tab_categorica <- function(
   .var,
   vartype,
   level,
-  casos_se = TRUE
+  casos_se = TRUE,
+  deff = FALSE
 ) {
   vartype <- desuc_svy_vartype(vartype)
   datos <- dsg[["variables"]]
@@ -127,6 +145,8 @@ desuc_svy_tab_categorica <- function(
   prop <- numeric(S * K)
   z_tot <- matrix(0, n, if (casos_se) S * K else 0L)
   z_prop <- matrix(0, n, S * K)
+  n_dom <- numeric(S)
+  gl_upm <- matrix(0L, S, 2)
 
   for (d in seq_len(S)) {
     filas <- which(sg$i == d)
@@ -134,6 +154,10 @@ desuc_svy_tab_categorica <- function(
       next
     }
     cols <- (d - 1L) * K + seq_len(K)
+    if (deff) {
+      n_dom[d] <- sum(is.finite(prob[filas]))
+      gl_upm[d, ] <- desuc_svy_gl_upm(dsg, filas)
+    }
     ind <- outer(x_i[filas], seq_len(K), "==") * 1
     # svytotal: colSums(x / prob)
     tot <- ind / prob[filas]
@@ -177,11 +201,23 @@ desuc_svy_tab_categorica <- function(
       transform = desuc_svy_ci_xlogit
     )
   )
+  if (deff) {
+    tab$deff <- desuc_svy_deff(prop_se, prop * (1 - prop), rep(n_dom, each = K))
+    tab$gl <- rep(as.integer(gl_upm[, 1]), each = K)
+    tab$n_upm <- rep(as.integer(gl_upm[, 2]), each = K)
+  }
   tibble::as_tibble(tab)
 }
 
 # Variable numérica: una fila por segmento con la media de los válidos.
-desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
+desuc_svy_tab_media <- function(
+  dsg,
+  seg_col,
+  vartype,
+  level,
+  casos_se = TRUE,
+  deff = FALSE
+) {
   vartype <- desuc_svy_vartype(vartype)
   datos <- dsg[["variables"]]
   sg <- desuc_svy_segmentos(datos[[seg_col]])
@@ -197,6 +233,9 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
   casos_val <- numeric(S)
   media <- numeric(S)
   z <- matrix(0, n, 3 * S)
+  n_dom <- numeric(S)
+  var_pob <- numeric(S)
+  gl_upm <- matrix(0L, S, 2)
 
   for (d in seq_len(S)) {
     filas <- which(sg$i == d)
@@ -216,6 +255,11 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
       m <- sum(y[fv] * pw[fv] / psum)
       media[d] <- m
       z[fv, 2 * S + d] <- (y[fv] - m) * pw[fv] / psum
+      if (deff) {
+        n_dom[d] <- sum(is.finite(prob[fv]))
+        var_pob[d] <- sum((y[fv] - m)^2 * pw[fv]) / psum
+        gl_upm[d, ] <- desuc_svy_gl_upm(dsg, fv)
+      }
     }
   }
 
@@ -246,5 +290,10 @@ desuc_svy_tab_media <- function(dsg, seg_col, vartype, level, casos_se = TRUE) {
     tab,
     desuc_svy_vartype_cols("mean", media, se[2 * S + seq_len(S)], vartype, q)
   )
+  if (deff) {
+    tab$deff <- desuc_svy_deff(se[2 * S + seq_len(S)], var_pob, n_dom)
+    tab$gl <- as.integer(gl_upm[, 1])
+    tab$n_upm <- as.integer(gl_upm[, 2])
+  }
   tibble::as_tibble(tab)
 }

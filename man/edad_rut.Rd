@@ -13,7 +13,8 @@ edad_rut(.rut, fecha_referencia)
 \item{.rut}{\code{ìnt}: Vector numérico con el rut (sin dígito verificador).}
 
 \item{fecha_referencia}{\code{date}: Vector que contiene la fecha de referencia que determina la edad.
-Pueden ser una fecha pasada, actual o futura.}
+Pueden ser una fecha pasada, actual o futura. También acepta fecha-hora (\code{POSIXct});
+se usa el día en la zona horaria del vector. Con fecha \code{NA} la edad es \code{NA}.}
 }
 \value{
 integer
