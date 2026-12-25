@@ -37,12 +37,13 @@
 #'                   pattern_extract = '\\d$',
 #'                   var_prefix = 'p')
 #'
-varnames_to_label <- function(.df,
-                              pattern_detect,
-                              pattern_extract = NULL,
-                              var_prefix = NULL){
-
-  if(is.null(pattern_extract)){
+varnames_to_label <- function(
+  .df,
+  pattern_detect,
+  pattern_extract = NULL,
+  var_prefix = NULL
+) {
+  if (is.null(pattern_extract)) {
     pattern_extract <- pattern_detect
   }
 
@@ -73,19 +74,24 @@ varnames_to_label <- function(.df,
     str_squish()
 
   # Vector con nombres nuevos y antiguos para rename.
-  v_cambio_nombre <- structure(c(var_names[!var_detect_l], var_names[var_detect_l]),
-                               names = c(var_no_change, var_change))
+  v_cambio_nombre <- structure(
+    c(var_names[!var_detect_l], var_names[var_detect_l]),
+    names = c(var_no_change, var_change)
+  )
 
   # Cambio de nombres
   df <- .df %>%
     rename(all_of(v_cambio_nombre))
 
   # Agregar label a las variables que sí cumplen con el patrón.
-  labelled::var_label(df) <- as.list(structure(var_p_labels,
-                                               names = var_change))
+  labelled::var_label(df) <- as.list(structure(
+    var_p_labels,
+    names = var_change
+  ))
 
   # Cambiar clase a variables que sí cumplen con el patrón.
   df %>%
-    mutate(across(any_of(var_change),
-                  function(x) `class<-`(x, 'haven_labelled')))
+    mutate(across(any_of(var_change), function(x) {
+      `class<-`(x, 'haven_labelled')
+    }))
 }

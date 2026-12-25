@@ -49,8 +49,28 @@ test_that("comuna_orden con as.factor = FALSE devuelve vector labelled", {
 test_that("comuna_orden funciona sin adjuntar desuctools", {
   package_attached <- "package:desuctools" %in% search()
   if (package_attached) {
+    # Se vuelve a adjuntar el mismo entorno, no library(desuctools): con
+    # load_all() eso adjuntaba la versión instalada y los tests siguientes
+    # usaban sus datasets.
+    pkg_env <- as.environment("package:desuctools")
+    pkg_pos <- match("package:desuctools", search())
     detach("package:desuctools")
-    on.exit(library(desuctools), add = TRUE)
+    # detach() deja como padre de pkg_env al entorno base: los entornos que
+    # cuelgan de pkg_env (los de los tests siguientes) perderían stats,
+    # utils, etc. Al salir se adjunta una copia y pkg_env vuelve a apuntar
+    # al resto de la ruta de búsqueda.
+    on.exit(
+      {
+        attach(
+          pkg_env,
+          pos = pkg_pos,
+          name = "package:desuctools",
+          warn.conflicts = FALSE
+        )
+        parent.env(pkg_env) <- parent.env(as.environment("package:desuctools"))
+      },
+      add = TRUE
+    )
   }
 
   expect_equal(

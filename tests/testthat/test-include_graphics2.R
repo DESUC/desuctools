@@ -20,3 +20,10 @@ test_that("include_graphics_latex usa handler, alternativa o figura original", {
   )
   expect_equal(as.character(include_graphics_latex(png)), png)
 })
+
+test_that("include_graphics_latex por defecto nombra la figura que no puede incluir", {
+  expect_equal(
+    as.character(include_graphics_latex("fig.gif")),
+    "View gif at fig.gif"
+  )
+})

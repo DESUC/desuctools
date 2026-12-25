@@ -1,0 +1,34 @@
+graph TD
+  %% Grafo de llamadas a nivel de archivo (desuctools). Entradas = archivos con exports (resaltados).
+  subgraph TAB["Tabulación"]
+    tablas_output["tablas_output.R"]
+    tablas_survey["tablas_survey.R"]
+    helpers_moe["helpers_moe.R (muerto)"]
+  end
+  subgraph API["Clientes API encuestas"]
+    sg_get_data["sg_get_data.R"]
+    sg_get["sg_get.R"]
+    alchemer["alchemer_functions.R"]
+    sg_date["sg_date.R"]
+  end
+  subgraph OUT["Salida y gráficos"]
+    graficos["graficos_output.R"]
+  end
+  subgraph HLP["Helpers de variables"]
+    helpers_variables["helpers_variables.R"]
+  end
+  subgraph REST["Otros dominios (exports sin llamadas cruzadas)"]
+    rec["Recodificación: rec_*, fct_case_when, rev_niveles, varnames_to_label"]
+    edu["Educación: fct_educacion"]
+    geo["Geografía: region_orden, comuna_orden"]
+    rut["RUT: edad_rut, rut_informacion"]
+    out2["output_print, format_print, include_graphics2"]
+  end
+  tablas_output -->|dispatch S3 tabla_vars_segmentos| tablas_survey
+  tablas_survey -->|desuc_* helpers| tablas_output
+  sg_get_data -->|sg_get| sg_get
+  graficos -->|str_entre| helpers_variables
+  classDef entry fill:#cc785c,stroke:#333,color:#fff;
+  classDef dead stroke-dasharray: 5 5;
+  class tablas_output,tablas_survey,sg_get_data,sg_get,alchemer,sg_date,graficos,helpers_variables,rec,edu,geo,rut,out2 entry;
+  class helpers_moe dead;

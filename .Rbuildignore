@@ -11,3 +11,7 @@
 ^README\.Rmd$
 ^\.vscode$
 ^tasks$
+^analysis$
+^legacy$
+^\.code-review-graph$
+^modernized$

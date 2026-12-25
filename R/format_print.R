@@ -6,7 +6,7 @@
 # Uso interno para funciones específicas.
 #
 
-format_prefix <- function(x, prefix, digits) {
+format_prefix <- function(x, prefix, digits, trim = FALSE) {
   x <- round(x, digits = digits)
 
   if (is.null(prefix)) {
@@ -17,7 +17,13 @@ format_prefix <- function(x, prefix, digits) {
 
   paste0(
     prefix,
-    format(x, big.mark = ".", decimal.mark = ",", scientific = FALSE)
+    format(
+      x,
+      trim = trim,
+      big.mark = ".",
+      decimal.mark = ",",
+      scientific = FALSE
+    )
   )
 }
 
@@ -32,6 +38,9 @@ format_prefix <- function(x, prefix, digits) {
 #' @param x numeric
 #' @param digits cantidad de dígitos del número entero que se quiere obtener.
 #'        Por defecto digits = 0.
+#' @param trim logical. Si es `FALSE` (por defecto), los textos se rellenan con espacios
+#'        para que todos tengan el mismo ancho. Con `TRUE` no se agregan espacios, lo que
+#'        conviene para insertar los valores en un párrafo.
 #'
 #' @return character
 #'
@@ -40,9 +49,10 @@ format_prefix <- function(x, prefix, digits) {
 #' @examples
 #'
 #' format_clp(1000000)
+#' format_clp(c(1, 1000000), trim = TRUE)
 #'
-format_clp <- function(x, digits = 0) {
-  format_prefix(x, prefix = "CLP", digits = digits)
+format_clp <- function(x, digits = 0, trim = FALSE) {
+  format_prefix(x, prefix = "CLP", digits = digits, trim = trim)
 }
 
 
@@ -57,6 +67,9 @@ format_clp <- function(x, digits = 0) {
 #' @param x numeric
 #' @param digits cantidad de dígitos del número entero que se quiere obtener.
 #'        Por defecto digits = 0.
+#' @param trim logical. Si es `FALSE` (por defecto), los textos se rellenan con espacios
+#'        para que todos tengan el mismo ancho. Con `TRUE` no se agregan espacios, lo que
+#'        conviene para insertar los valores en un párrafo.
 #'
 #' @return character
 #'
@@ -66,8 +79,8 @@ format_clp <- function(x, digits = 0) {
 #'
 #' format_dinero(1000000)
 #'
-format_dinero <- function(x, digits = 0) {
-  format_prefix(x, prefix = "$", digits = digits)
+format_dinero <- function(x, digits = 0, trim = FALSE) {
+  format_prefix(x, prefix = "$", digits = digits, trim = trim)
 }
 
 
@@ -82,6 +95,9 @@ format_dinero <- function(x, digits = 0) {
 #' @param x numeric
 #' @param digits cantidad de dígitos del número entero que se quiere obtener.
 #'        Por defecto digits = 0.
+#' @param trim logical. Si es `FALSE` (por defecto), los textos se rellenan con espacios
+#'        para que todos tengan el mismo ancho. Con `TRUE` no se agregan espacios, lo que
+#'        conviene para insertar los valores en un párrafo.
 #'
 #' @return character
 #'
@@ -91,6 +107,6 @@ format_dinero <- function(x, digits = 0) {
 #'
 #' format_num(1000000)
 #'
-format_num <- function(x, digits = 0) {
-  format_prefix(x, prefix = NULL, digits = digits)
+format_num <- function(x, digits = 0, trim = FALSE) {
+  format_prefix(x, prefix = NULL, digits = digits, trim = trim)
 }

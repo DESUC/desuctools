@@ -3,7 +3,11 @@
 alch_mock <- function(total_count, total_pages, por_pagina = 2) {
   function(req) {
     page <- as.integer(httr2::url_parse(req$url)$query$page)
-    n <- if (total_count == 0) 0 else min(por_pagina, total_count - (page - 1) * por_pagina)
+    n <- if (total_count == 0) {
+      0
+    } else {
+      min(por_pagina, total_count - (page - 1) * por_pagina)
+    }
     httr2::response_json(
       body = list(
         result_ok = TRUE,
@@ -11,7 +15,9 @@ alch_mock <- function(total_count, total_pages, por_pagina = 2) {
         page = page,
         total_pages = total_pages,
         results_per_page = por_pagina,
-        data = lapply(seq_len(n), function(i) list(id = (page - 1) * por_pagina + i))
+        data = lapply(seq_len(n), function(i) {
+          list(id = (page - 1) * por_pagina + i)
+        })
       )
     )
   }

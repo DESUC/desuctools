@@ -333,6 +333,11 @@ alch_get_paginado <- function(
 #'
 #' @param ls_alchemer List. Objeto parseado de la API de Alchemer; debe contener
 #'   el elemento \code{data} con las respuestas (lista de respuestas).
+#' @param expandir logical. Si es \code{TRUE}, crea una columna de texto por
+#'   subpregunta y reúne en un texto las respuestas múltiples. Por defecto
+#'   \code{FALSE}.
+#' @param sep character. Separador de las respuestas múltiples cuando
+#'   \code{expandir = TRUE}.
 #'
 #' @return Tibble. Una fila por respuesta de encuesta con las columnas de
 #'   metadatos originales y columnas de respuesta llamadas \code{var<id>}.
@@ -341,8 +346,14 @@ alch_get_paginado <- function(
 #'
 #' @details
 #' - Si una pregunta no tiene \code{answer}, el valor resultante será \code{NA}.
-#' - Respuestas múltiples por misma pregunta se colapsan en una cadena
-#'   separada por \code{"; "}.
+#' - Con \code{expandir = FALSE}, las subpreguntas y las opciones marcadas que
+#'   Alchemer entrega fuera de \code{answer} no se incluyen. Un \code{answer} con
+#'   varios valores queda como columna de lista, y la función falla si esa misma
+#'   respuesta viene como texto en otra encuesta: usar \code{expandir = TRUE}.
+#' - Con \code{expandir = TRUE}, cada subpregunta (matrices y grillas) queda en
+#'   una columna \code{var<id>_<id de la subpregunta>}, con la etiqueta
+#'   \code{"pregunta - subpregunta"}. Las opciones marcadas de una misma pregunta
+#'   se unen con \code{sep}. Todas las columnas \code{var*} son de texto.
 #' - La función asume que \code{ls_alchemer[["data"]]} es una lista con la
 #'   estructura estándar de la API (cada elemento contiene sub-listas con
 #'   elementos \code{id}, \code{question}, \code{answer} entre otros).
@@ -352,6 +363,8 @@ alch_get_paginado <- function(
 #' resp <- alch_get_survey_responses(survey_id = 8487186)
 #' df <- alch_create_df(resp)
 #' head(df)
+#' # una columna por subpregunta y respuestas múltiples en un texto
+#' alch_create_df(resp, expandir = TRUE)
 #' # ver label de la columna var3
 #' attr(df$var3, "label")
 #' }
@@ -362,7 +375,7 @@ alch_get_paginado <- function(
 #' @importFrom tidyr unnest_wider pivot_wider
 #' @importFrom dplyr bind_rows bind_cols select distinct mutate across starts_with
 #' @export
-alch_create_df <- function(ls_alchemer) {
+alch_create_df <- function(ls_alchemer, expandir = FALSE, sep = " | ") {
   # Función interna para extraer y construir la base de datos de
   # respuestas de Alchemer
   .procesar_encuestas <- function(lista_encuestas) {
@@ -379,44 +392,12 @@ alch_create_df <- function(ls_alchemer) {
         tidyr::unnest_wider(col = data, names_sep = "_")
     })
 
-    # Función para eliminar etiquetas HTML y normalizar espacios en una cadena
-    .simple_strip_html_vec <- function(x) {
-      x_chr <- as.character(x)
-      entities <- c(
-        "&nbsp;" = " ",
-        "&amp;" = "&",
-        "&lt;" = "<",
-        "&gt;" = ">",
-        "&quot;" = "\"",
-        "&#39;" = "'"
-      )
-      vapply(
-        x_chr,
-        FUN.VALUE = character(1),
-        FUN = function(txt) {
-          if (is.na(txt)) {
-            return(NA_character_)
-          }
-          # quitar tags
-          s <- gsub("<[^>]+>", "", txt, perl = TRUE)
-          # reemplazar entidades comunes
-          for (k in names(entities)) {
-            s <- gsub(k, entities[k], s, fixed = TRUE)
-          }
-          # normalizar espacios y recortar
-          s <- gsub("\\s+", " ", s, perl = TRUE)
-          trimws(s)
-        },
-        USE.NAMES = FALSE
-      )
-    }
-
     # Creo un diccionario con las preguntas y sus etiquetas limpias
     labels <- dplyr::bind_rows(ls_resp, .id = "resp_id") |>
       dplyr::distinct(.data[["data_id"]], .data[["data_question"]]) |>
       dplyr::mutate(
         data_id = paste0("var", .data[["data_id"]]),
-        data_question = .simple_strip_html_vec(.data[["data_question"]])
+        data_question = alch_limpiar_html(.data[["data_question"]])
       )
 
     # Creo un vector nombrado para renombrar las columnas
@@ -455,7 +436,11 @@ alch_create_df <- function(ls_alchemer) {
 
   # Procesamos survey_data ya que ahí están todas las respuestas de
   # las encuestas
-  df1 <- .procesar_encuestas(df0[["survey_data"]])
+  df1 <- if (expandir) {
+    alch_expandir_respuestas(df0[["survey_data"]], sep = sep)
+  } else {
+    .procesar_encuestas(df0[["survey_data"]])
+  }
 
   # Combinamos la info general con las respuestas procesadas
   df_final <- df0 |>
@@ -464,4 +449,100 @@ alch_create_df <- function(ls_alchemer) {
 
   # Retornamos la base final
   return(df_final)
+}
+
+# Elimina etiquetas HTML, traduce entidades comunes y normaliza espacios.
+alch_limpiar_html <- function(x) {
+  entities <- c(
+    "&nbsp;" = " ",
+    "&amp;" = "&",
+    "&lt;" = "<",
+    "&gt;" = ">",
+    "&quot;" = "\"",
+    "&#39;" = "'"
+  )
+  s <- gsub("<[^>]+>", "", as.character(x), perl = TRUE)
+  for (k in names(entities)) {
+    s <- gsub(k, entities[[k]], s, fixed = TRUE)
+  }
+  trimws(gsub("\\s+", " ", s, perl = TRUE))
+}
+
+# Valor de una pregunta o subpregunta como texto. Las preguntas de opción
+# múltiple no traen `answer`: las opciones marcadas están en `options`. Las
+# grillas de casillas son una lista de opciones, cada una con su `answer`.
+alch_valor_texto <- function(x, sep) {
+  if (is.list(x)) {
+    if (!is.null(x[["answer"]])) {
+      x <- x[["answer"]]
+    } else if (is.list(x[["options"]])) {
+      x <- purrr::map(x[["options"]], "answer")
+    } else if (is.null(x[["id"]])) {
+      x <- purrr::map(x, \(y) if (is.list(y)) y[["answer"]] else y)
+    } else {
+      x <- NULL
+    }
+  }
+  x <- as.character(unlist(x, use.names = FALSE))
+  x <- x[!is.na(x)]
+  if (length(x) == 0) NA_character_ else paste(x, collapse = sep)
+}
+
+# Formato ancho con una columna de texto por pregunta o subpregunta.
+alch_expandir_respuestas <- function(lista_encuestas, sep) {
+  una_pregunta <- function(q, id) {
+    id <- as.character(q[["id"]] %||% id)
+    texto <- as.character(q[["question"]] %||% NA)[1]
+    subs <- q[["subquestions"]]
+
+    if (length(subs) == 0) {
+      return(list(
+        col = paste0("var", id),
+        lab = texto,
+        val = alch_valor_texto(q, sep)
+      ))
+    }
+
+    sub_lab <- purrr::map_chr(
+      subs,
+      \(s) as.character((if (is.list(s)) s[["question"]]) %||% NA)[1]
+    )
+    list(
+      col = paste0("var", id, "_", names(subs)),
+      lab = ifelse(is.na(sub_lab), texto, paste(texto, "-", sub_lab)),
+      val = purrr::map_chr(subs, alch_valor_texto, sep = sep)
+    )
+  }
+
+  largo <- purrr::imap(lista_encuestas, function(encuesta, fila) {
+    partes <- purrr::imap(encuesta, una_pregunta)
+    list(
+      fila = rep(fila, sum(lengths(purrr::map(partes, "col")))),
+      col = unlist(purrr::map(partes, "col"), use.names = FALSE),
+      lab = unlist(purrr::map(partes, "lab"), use.names = FALSE),
+      val = unlist(purrr::map(partes, "val"), use.names = FALSE)
+    )
+  })
+  juntar <- \(campo) unlist(purrr::map(largo, campo), use.names = FALSE)
+  fila <- juntar("fila")
+  col <- juntar("col")
+  lab <- juntar("lab")
+  val <- juntar("val")
+
+  columnas <- unique(col)
+  labels <- alch_limpiar_html(lab[match(columnas, col)])
+
+  out <- purrr::map2(columnas, labels, function(columna, label) {
+    i <- which(col == columna & !is.na(val))
+    v <- rep(NA_character_, length(lista_encuestas))
+    # Una misma pregunta puede venir más de una vez en una encuesta.
+    juntos <- tapply(val[i], fila[i], paste, collapse = sep)
+    v[as.integer(names(juntos))] <- as.vector(juntos)
+    attr(v, "label") <- label
+    v
+  })
+  tibble::as_tibble(
+    stats::setNames(out, columnas),
+    .rows = length(lista_encuestas)
+  )
 }

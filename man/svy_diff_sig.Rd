@@ -4,15 +4,26 @@
 \alias{svy_diff_sig}
 \title{Comparación entre intervalos de confianza}
 \usage{
-svy_diff_sig(.df)
+svy_diff_sig(.df, miss = NULL)
 }
 \arguments{
-\item{.df}{data.frame con variables \verb{\\\\*_upp} y \verb{\\\\*_low}}
+\item{.df}{data.frame con variables \verb{\\\\*_upp} y \verb{\\\\*_low}. Si tiene \code{casos}, las
+filas con 0 casos quedan en \code{NA}; si tiene \code{pregunta_cat}, las categorías missing
+(\code{NA} y las de \code{miss}) quedan en \code{NA}.}
+
+\item{miss}{chr vector. Categorías de \code{pregunta_cat} excluidas de la comparación.}
 }
 \value{
 data.frame
 }
 \description{
-Determina diferencias significativas según intervalos de confianza calculados desde
-\code{srvyr}.
+Determina diferencias significativas según intervalos de confianza calculados con
+\code{survey}. Cada fila se compara contra la fila de referencia: la primera fila
+válida (con casos, intervalo definido y que no es una categoría missing).
+\code{diff_sig} es \code{TRUE} si los intervalos no se traslapan, \code{FALSE} si se traslapan
+(o si es la referencia) y \code{NA} en filas sin casos, sin intervalo o missing.
+
+En \code{svy_tabla_vars_segmentos()}, las categorías se comparan dentro de cada
+segmento contra la primera categoría; las medias se comparan contra el primer
+segmento.
 }

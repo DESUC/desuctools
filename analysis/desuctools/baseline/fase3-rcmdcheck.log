@@ -1,0 +1,15 @@
+0 0 2 
+checking CRAN incoming feasibility ... [3s/27s] NOTE
+Maintainer: ‘Cristián Ayala <caayala@uc.cl>’
+
+New submission
+
+Version contains large components (0.2.0.9006)
+
+Found the following (possibly) invalid URLs:
+  URL: http://bit.ly/include_graphics2 (moved to https://yongfu.name/linguisticsdown/article 
+---
+checking top-level files ... NOTE
+Non-standard file/directory found at top level:
+  ‘UPLIFT_NOTES.md’ 
+---

@@ -4,11 +4,12 @@
 #' Función para calcular una edad estimada según el rut de la persona.
 #' Es solo una aproximación. Puede ser inexacta para personas migrantes.
 #'
-#' @importFrom lubridate date_decimal year interval
+#' @importFrom lubridate date_decimal
 #'
 #' @param .rut `ìnt`: Vector numérico con el rut (sin dígito verificador).
 #' @param fecha_referencia `date`: Vector que contiene la fecha de referencia que determina la edad.
-#'  Pueden ser una fecha pasada, actual o futura.
+#'  Pueden ser una fecha pasada, actual o futura. También acepta fecha-hora (`POSIXct`);
+#'  se usa el día en la zona horaria del vector. Con fecha `NA` la edad es `NA`.
 #'
 #' @source
 #' https://rutificador-chile.com/wp-content/uploads/2022/06/rut-a-edad.html
@@ -43,36 +44,20 @@ edad_rut <- function(.rut, fecha_referencia) {
   birth_dates <- lubridate::date_decimal(birth_decimal) |>
     as.Date()
 
-  # Prepare reference dates vector - recycle if needed
-  if (length(fecha_referencia) == 1) {
-    ref_dates <- rep(fecha_referencia, length(.rut))
-  } else if (length(fecha_referencia) == length(.rut)) {
-    ref_dates <- fecha_referencia
-  } else {
-    # Recycle with warning if lengths don't match
+  # Fecha-hora a día: restar segundos daría edades absurdas.
+  if (inherits(fecha_referencia, "POSIXt")) {
+    tz <- attr(as.POSIXct(fecha_referencia), "tzone")[1] %||% ""
+    fecha_referencia <- as.Date(fecha_referencia, tz = tz)
+  }
+
+  if (!length(fecha_referencia) %in% c(1, length(.rut))) {
     warning(
       "Length of fecha_referencia doesn't match length of .rut. Recycling fecha_referencia."
     )
-    ref_dates <- rep_len(fecha_referencia, length(.rut))
   }
+  ref_dates <- rep(fecha_referencia, length.out = length(.rut))
 
-  # Define helper function for calculating age
-  calc_age <- function(birth_date, ref_date, rut_value) {
-    if (is.na(rut_value)) {
-      return(NA_integer_)
-    }
-
-    if (birth_date > ref_date) {
-      return(0L)
-    } else {
-      year_diff <- as.numeric(ref_date - birth_date) / 365.25
-      return(floor(year_diff))
-    }
-  }
-
-  # Apply the function to each pair of birth_date and ref_date
-  ages <- mapply(calc_age, birth_dates, ref_dates, .rut)
-
-  # Ensure integer output
-  return(as.integer(ages))
+  # Años cumplidos; 0 si la fecha es anterior al nacimiento estimado.
+  dias <- as.numeric(ref_dates - birth_dates)
+  as.integer(pmax(floor(dias / 365.25), 0))
 }

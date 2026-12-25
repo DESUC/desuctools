@@ -1,0 +1,27 @@
+TOTAL 95.5
+                archivo   pct
+        R/helpers_moe.R   0.0
+             R/sg_get.R  95.7
+    R/graficos_output.R  98.6
+ R/alchemer_functions.R  99.3
+       R/comuna_orden.R 100.0
+           R/edad_rut.R 100.0
+      R/fct_case_when.R 100.0
+      R/fct_educacion.R 100.0
+       R/format_print.R 100.0
+  R/helpers_variables.R 100.0
+  R/include_graphics2.R 100.0
+       R/output_print.R 100.0
+  R/rec_codigos_aapor.R 100.0
+       R/rec_labelled.R 100.0
+    R/rec_nse_aim2023.R 100.0
+     R/rec_ortografia.R 100.0
+      R/rec_variables.R 100.0
+       R/region_orden.R 100.0
+        R/rev_niveles.R 100.0
+    R/rut_informacion.R 100.0
+            R/sg_date.R 100.0
+        R/sg_get_data.R 100.0
+      R/tablas_output.R 100.0
+      R/tablas_survey.R 100.0
+  R/varnames_to_label.R 100.0

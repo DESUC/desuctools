@@ -5,13 +5,15 @@
 #'
 #' @param .vec `labelled_haven`: vector/variable a recodificar
 #' @param ls_niveles `list`: lista con recodificaciones.
-#'                   Debe cumplir un formato específico.
+#'                   Cada nombre debe tener la forma `"valor-Etiqueta"`, con valor
+#'                   entero (puede ser negativo: `"-88-No sabe"`). Si un valor está en
+#'                   más de una categoría, se usa la primera.
 #'
-#' @return vector labelled_haven
+#' @return vector labelled_haven. Los valores que no están en `ls_niveles` quedan en `NA`
+#'   con un warning que los nombra. Los `NA` de `.vec` se mantienen, sin warning, salvo que
+#'   `ls_niveles` los recodifique.
 #'
-#' @importFrom labelled labelled var_label `var_label<-`
-#' @importFrom purrr map_chr
-#' @importFrom forcats fct_recode
+#' @importFrom labelled labelled var_label
 #' @importFrom stringr str_match
 #'
 #' @examples
@@ -46,36 +48,40 @@
 #' @export
 #'
 rec_labelled <- function(.vec, ls_niveles) {
-  # Función base para codificación
-  recode_list <- function(.vec, ls_niveles) {
-    vec_chr <- purrr::map_chr(.vec, \(val) {
-      for (category in names(ls_niveles)) {
-        range <- ls_niveles[[category]]
-        if (val %in% range) {
-          return(category)
-        }
-      }
-    })
-    vec_fct <- base::factor(vec_chr, levels = c(names(ls_niveles)))
+  nombres <- names(ls_niveles) %||% rep("", length(ls_niveles))
+  partes <- stringr::str_match(nombres, "^\\s*(-?\\d+)\\s*-(.*)$")
 
-    vec_fct |>
-      labelled::`var_label<-`(labelled::var_label(.vec))
+  if (length(ls_niveles) == 0 || anyNA(partes[, 1])) {
+    stop(
+      "Los nombres de `ls_niveles` deben tener la forma \"valor-Etiqueta\". ",
+      "Revisar: ",
+      paste0("'", nombres[is.na(partes[, 1])], "'", collapse = ", "),
+      call. = FALSE
+    )
   }
 
-  # Aplicación de función base
-  fct_rec <- recode_list(.vec, ls_niveles)
+  valores <- if (is.factor(.vec)) as.character(.vec) else as.vector(unclass(.vec))
 
-  # Codificación de etiquetas
-  nivel_chr <- stringr::str_match(levels(fct_rec), "(\\d*)-(.*)")
-  nivel_num <- nivel_chr[, 2]
-  nivel_cod <- nivel_chr[, 3]
+  # De la última a la primera categoría, para que gane la primera.
+  posicion <- rep(NA_integer_, length(valores))
+  for (i in rev(seq_along(ls_niveles))) {
+    posicion[valores %in% ls_niveles[[i]]] <- i
+  }
 
-  fct_rec |>
-    forcats::fct_recode(!!!stats::setNames(nivel_chr[, 1], nivel_num)) |>
-    as.character() |>
-    as.numeric() |>
-    labelled::labelled(
-      labels = stats::setNames(as.numeric(nivel_num), nivel_cod),
-      label = var_label(.vec)
+  sin_mapear <- unique(valores[is.na(posicion) & !is.na(valores)])
+  if (length(sin_mapear) > 0) {
+    warning(
+      "Valores sin categor\u00eda en `ls_niveles`, quedan en NA: ",
+      paste(sort(sin_mapear), collapse = ", "),
+      call. = FALSE
     )
+  }
+
+  numeros <- as.numeric(partes[, 2])
+
+  labelled::labelled(
+    numeros[posicion],
+    labels = stats::setNames(numeros, partes[, 3]),
+    label = labelled::var_label(.vec)
+  )
 }

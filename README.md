@@ -7,6 +7,8 @@
 
 [![R build
 status](https://github.com/DESUC/desuctools/workflows/R-CMD-check/badge.svg)](https://github.com/DESUC/desuctools/actions)
+[![Codecov test
+coverage](https://codecov.io/gh/DESUC/desuctools/graph/badge.svg)](https://app.codecov.io/gh/DESUC/desuctools)
 <!-- badges: end -->
 
 Funciones y datos auxiliares para análisis de encuestas sociales

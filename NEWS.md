@@ -1,4 +1,110 @@
+# desuctools 0.3.0
+
+## Cambios incompatibles
+
+* Se eliminan `rec_ortografia()`, que no tenía uso, y el dataset `corpus_rae`, que solo usaba esa
+  función.
+* `rec_cdf()` clasifica tres códigos que antes quedaban en `NA`: 2111 y 2112 (rechazo del hogar y
+  del seleccionado) son 21, rechazo, y 240 es 22, no contacto (código DESUC, equivalente a 2.21 de
+  AAPOR). **Las tablas de disposición final de bases con esos códigos cambian.** Los demás códigos
+  sin grupo, como 201, siguen en `NA`, ahora con un warning que los nombra. También acepta códigos
+  como texto.
+* `rec_labelled()` falla con un mensaje claro si un nombre de `ls_niveles` no tiene la forma
+  "valor-Etiqueta". Antes generaba etiquetas `NA` sin aviso.
+
+## Corrección de errores
+
+* `rec_labelled()` ya no se detiene con valores sin categoría: quedan en `NA`, con un warning que
+  los nombra. Los `NA` sin entrada en `ls_niveles` se mantienen. Acepta códigos finales negativos
+  ("-88-No sabe"), que antes perdían el signo. Es unas 500 veces más rápida con 100 mil casos.
+* `edad_rut()` acepta fecha-hora (`POSIXct`), que antes daba edades de millones de años, y devuelve
+  `NA` si la fecha es `NA`, en vez de detenerse. Es unas 150 veces más rápida con 100 mil casos.
+* `svy_tabla_vars_segmentos()` entrega siempre `NaN` en `prop_low` y `prop_upp`, y `NA` en
+  `diff_sig`, si una categoría reúne el 100% del segmento. Antes el intervalo era `NaN` o [1, 1]
+  según el redondeo de cada plataforma.
+* Se repone `svy_tabla_var_segmentos()`, retirada en 2023 y todavía usada en scripts de proyectos.
+  Está obsoleta: emite un warning y entrega la tabla de `svy_tabla_vars_segmentos()`.
+
+## Funciones y argumentos nuevos
+
+* `moe_prop()` y `moe_mean()`: margen de error muestral de proporciones y medias, con corrección de
+  población finita y efecto de diseño.
+* `deff_kish()`: efecto de diseño por desigualdad de los ponderadores. No considera la
+  conglomeración.
+* `repartir_enteros()`: reparte un total en enteros proporcionales por el método del mayor resto,
+  con un mínimo opcional por grupo.
+* `tasas_aapor()`: tasas de respuesta, cooperación, rechazo y contacto de AAPOR. El argumento
+  `tabla` traduce códigos propios del cuestionario y `e` no tiene valor por defecto.
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` tienen el argumento `deff`. Con
+  `deff = TRUE` agregan `deff`, `gl` (grados de libertad) y `n_upm` de cada segmento. Solo para
+  diseños `survey.design2`.
+* `alch_create_df()` tiene los argumentos `expandir` y `sep`. Con `expandir = TRUE` crea una columna
+  por subpregunta y une las respuestas múltiples en un texto. Por defecto no cambia la salida.
+* `format_clp()`, `format_dinero()` y `format_num()` tienen el argumento `trim`. Con `trim = TRUE`
+  no se rellena con espacios.
+
+## Tests
+
+* Tests para todo lo anterior. `deff`, `gl` y `n_upm` se contrastan con el paquete `survey`.
+* Se actualizan dos tests que fallaban: la descarga binaria de `include_graphics2()` y el HTML de
+  `kable_desuc()`, que cambió con las versiones nuevas de `knitr`.
+
 # desuctools 0.2.0.9006
+
+* **Cambio incompatible:** `regiones_y_comunas` queda solo con información administrativa (13
+  variables). Se retiraron `educ_sup_com`, `hacinamiento`, `allegamiento_int`, `carente_ser_bas`,
+  `carente_entorno` y `decil`, que no tenían año ni fuente documentados. Para obtener valores
+  actualizados se usa `comunas_indicadores`; por ejemplo, para el hacinamiento 2024:
+  `subset(comunas_indicadores, indicador == "hacinamiento" & anio == 2024)`, y se une por
+  `comuna18`.
+* Nuevo dataset `comunas_indicadores`: indicadores comunales en formato largo (comuna, año, fuente,
+  indicador), con método, cobertura, n, error estándar e intervalo de confianza:
+  * Casen 2024: estimación directa de los 6 indicadores anteriores. Solo se publica con al menos
+    30 hogares y un CV de 30 % o menos.
+  * SAE del MDSF de pobreza por ingresos y multidimensional, 2022 y 2024.
+  * ENUSC 2023 y 2025: victimización de hogares, estimación directa en zonas urbanas.
+  * Censo 2017 y 2024: proporción de inmigrantes internacionales.
+
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` con diseño complejo se calculan
+  directamente con `survey`, sin `srvyr`:
+  * Son unas 12 veces más rápidas (20 variables × 5 segmentos: de 3,6 a 0,3 segundos).
+  * Las estimaciones, errores estándar e intervalos son los mismos que antes (diferencia menor
+    que 1e-10 en los tests de equivalencia).
+  * Ahora funcionan con diseños posestratificados o calibrados (`survey::postStratify()`), que
+    antes fallaban con "incorrect number of dimensions".
+  * `srvyr` pasa de Imports a Suggests. Solo se usa con diseños de `srvyr` que no son
+    `survey.design2` (por ejemplo, pesos replicados).
+* `svy_tabla_vars_segmentos()` y `tabla_vars_segmentos()` con diseño complejo tienen el argumento
+  `casos_se`. Con `casos_se = FALSE` omiten `casos_se` y `casos_val_se` y no calculan esos errores.
+  Por defecto se mantienen.
+* Se eliminó `R/helpers_moe.R`, código interno sin uso.
+* Cambios de comportamiento en las tablas (corrección de bugs; los resultados pueden cambiar
+  en bases ya procesadas):
+  * `tabla_vars_segmentos()` y `tabla_categorias()` sin diseño complejo: un caso con ponderador
+    NA se excluye y se avisa cuántos casos se excluyeron. Antes, la celda completa quedaba en 0.
+  * `tabla_vars_segmentos()` sin diseño complejo: las filas con segmento NA forman la categoría
+    NA del segmento (y cuentan en el total). Antes desaparecían sin aviso.
+  * `tabla_categorias(miss = 9)` excluye la categoría etiquetada con el código 9 de `prop_val`,
+    como las demás funciones. Antes solo funcionaba con la etiqueta (`miss = "NS"`).
+  * Una variable labelled cuyas etiquetas son todas códigos de `miss` (por ejemplo, edad con
+    `NS = 99`) se trata como numérica: se calcula la media sin esos códigos.
+  * `svy_diff_sig()` compara cada categoría contra la primera categoría válida del segmento;
+    las categorías de `miss` y NA quedan en NA. En medias, cada segmento se compara contra el
+    primero. Antes, una categoría era significativa si no se traslapaba con alguna otra.
+    Nuevo argumento `miss`.
+* `rec_nse_aim2023()` (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):
+  * Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con
+    combinaciones repetidas o con algún NA/99, `merge()` reordenaba las filas y el GSE quedaba
+    asignado a otras personas sin aviso.
+  * La matriz coincide con la lámina 14 del manual AIM 2023. Cambian dos celdas: Técnica o
+    universitaria incompleta × Empleados de oficina en YPCE7 pasa de C1a a C1b, y Universitaria
+    completa × Oficiales, operarios y artesanos en YPCE2 pasa de D a C3.
+  * `.ocu_jh` acepta los 10 códigos del cuestionario (antes 1-9). La documentación describe los
+    códigos crudos del cuestionario y ya no menciona un argumento `residentes`.
+* `DESCRIPTION`: se requiere R >= 4.4.0 (CVE-2024-27322) y se declaran las versiones mínimas
+  que el código usa: httr2 >= 1.1.0, purrr >= 1.0.0, rlang >= 1.1.0 y tidyr >= 1.3.0.
+* Tests: caracterización de los 48 exports y tests independientes del locale y de las
+  credenciales del entorno.
 
 * Se hacen explícitos los estados de las funciones que consultan APIs externas:
   * `alch_get_survey_responses()` y `alch_get_survey_contacts()` comparten una única

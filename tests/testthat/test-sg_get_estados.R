@@ -78,3 +78,15 @@ test_that("sg_get_data funciona con el type por defecto", {
   expect_length(out, 2)
   expect_equal(out[[1]]$SubjectID, "1")
 })
+
+test_that("sg_get interpreta xml", {
+  skip_if_not_installed("xml2")
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(
+      headers = list("Content-Type" = "text/xml"),
+      body = charToRaw("<a><b>1</b></a>")
+    )
+  })
+
+  expect_s3_class(sg_get_mock(type = "text/xml"), "xml_document")
+})

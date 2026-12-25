@@ -1,0 +1,58 @@
+graph TD
+  subgraph TAB["Tabulación"]
+    D1A["tablas_output.R<br/>tabla_categorias, tabla_vars_segmentos.data.frame"]
+    D1B["tablas_survey.R<br/>svy_tabla_vars_segmentos, .tbl_svy, .survey.design2, svy_diff_sig"]
+    D1M["helpers_moe.R<br/>moe* (MUERTO)"]
+  end
+  subgraph REC["Recodificación y helpers"]
+    D2["Recodificación<br/>rec_*, fct_case_when, rev_niveles, varnames_to_label"]
+    D3["helpers_variables.R<br/>str_entre, shift_missing, fct_reorder_cat..."]
+  end
+  subgraph DOM["Dominios Chile"]
+    D4["Educación<br/>fct_educacion.R edu_*"]
+    D5["Geografía<br/>region_orden, comuna_orden"]
+    D6["RUT<br/>edad_rut, rut_informacion"]
+  end
+  subgraph API["Clientes API encuestas"]
+    D7A["Alchemer<br/>alchemer_functions.R"]
+    D7B["SurveyToGo<br/>sg_get, sg_get_data, sg_date"]
+  end
+  subgraph OUT["Salida"]
+    D8A["graficos_output.R<br/>gg_bar_3_niveles_stack"]
+    D8B["output_print / format_print / include_graphics2"]
+  end
+  subgraph DATA["Datos empaquetados"]
+    DS1[("regiones_y_comunas")]
+    DS2[("corpus_rae")]
+    DS3[("codigos_ensenanza")]
+    RAW["data-raw/*.R"]
+  end
+  subgraph EXT["Servicios externos"]
+    X1(["api.alchemer.com/v5"])
+    X2(["api.dooblo.net"])
+    X3(["mercadopublico registro-civil"])
+    X4(["corpus.rae.es"])
+    X5(["URL remota de figuras / SPSS zip"])
+  end
+
+  D1B -->|desuc_* helpers, genérico| D1A
+  D1A -.->|pregunta_lab/prop/pregunta_cat| D8A
+  D1B -.->|misma tabla larga| D8A
+  D8A -->|str_entre| D3
+  D2 -->|rec_ortografia| DS2
+  D5 -->|comuna_orden| DS1
+  D4 -.-x|no lo lee| DS3
+  D7B -->|sg_get_data llama sg_get| D7B
+  D7A -->|HTTP + tokens en query| X1
+  D7A -->|alch_read_spss| X5
+  D7B -->|basic auth| X2
+  D6 -->|rut_informacion POST| X3
+  D8B -->|include_graphics_latex download| X5
+  RAW --> DS1
+  RAW --> DS2
+  RAW --> DS3
+  RAW -->|build| X4
+  D7A -.->|attr label| D1A
+  D2 -.->|label / haven_labelled| D1A
+  D5 -.->|haven_labelled| D1A
+  D2 -.->|haven_labelled| D8B

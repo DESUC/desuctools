@@ -10,7 +10,9 @@ svy_tabla_vars_segmentos(
   .segmentos = NULL,
   miss = NULL,
   vartype = c("ci", "se"),
-  level = 0.95
+  level = 0.95,
+  casos_se = TRUE,
+  deff = FALSE
 )
 }
 \arguments{
@@ -25,6 +27,23 @@ svy_tabla_vars_segmentos(
 \item{vartype}{chr vector. Tipo de error para estimaciones (\code{ci}, \code{se}, etc.).}
 
 \item{level}{double. Nivel de confianza para intervalos.}
+
+\item{casos_se}{logical. Si es \code{FALSE}, omite las columnas \code{casos_se} y
+\code{casos_val_se} y no calcula esos errores estándar, lo que acelera el cálculo.
+Por defecto \code{TRUE}.}
+
+\item{deff}{logical. Si es \code{TRUE}, agrega tres columnas para evaluar la precisión de cada
+estimación. Por defecto \code{FALSE}. Solo para diseños \code{survey.design2}.
+\itemize{
+\item \code{deff}: efecto de diseño de \code{prop} o \code{mean}. Compara la varianza estimada con la de una
+muestra aleatoria simple con reemplazo del mismo tamaño dentro del segmento, igual que
+\code{survey::svymean(deff = "replace")}. Es \code{NA} si no hay variabilidad.
+\item \code{gl}: grados de libertad del segmento, UPM menos estratos con casos. Los intervalos de
+confianza no usan este valor, sino los grados de libertad del diseño completo.
+\item \code{n_upm}: número de unidades primarias de muestreo con casos en el segmento.
+}
+
+En variables numéricas las tres columnas consideran solo los casos válidos.}
 }
 \value{
 tibble
@@ -34,6 +53,9 @@ Devuelve tabla de frecuencias con intervalos de confianza para un nivel
 \code{level}de significancia entre las categorías de respuesta de la
 variable \code{.vars}.
 
-A diferencia de svy_tabla_var_segmentos, esta funcion puede procesar varias variables
-y segmentos a la vez.
+Puede procesar varias variables y segmentos a la vez.
+}
+\details{
+El intervalo de \code{prop} no está definido si la proporción es 0 o 1: \code{prop_low} y \code{prop_upp}
+son \code{NaN} y \code{diff_sig} es \code{NA}.
 }

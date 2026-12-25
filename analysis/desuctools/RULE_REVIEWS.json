@@ -1,0 +1,61 @@
+{
+  "system": "desuctools",
+  "version": 1,
+  "reviews": {
+    "RULE-001": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Conteo ponderado por segmento × categoría",
+      "note": "Un peso NA debe excluir solo ese caso y entregar un warning respecto del numero de casos peridos."
+    },
+    "RULE-003": {
+      "verdict": "confirmed",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Proporción válida (`prop_val`) en data.frame"
+    },
+    "RULE-004": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "`miss` en `tabla_categorias` sin traducir etiquetas"
+    },
+    "RULE-006": {
+      "verdict": "confirmed",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Media ponderada de variable numérica (data.frame)"
+    },
+    "RULE-007": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Cuándo se calcula proporción y cuándo media",
+      "note": "(Elegido en respuesta a: ¿una numérica con etiquetas solo para códigos perdidos debe promediarse?)"
+    },
+    "RULE-015": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Diferencia significativa por no traslape de IC",
+      "note": "se debe comparar la primera categoría dentro de un segmento con el resto de ellas. Será TRUE para cada categoría si los intervalos de confianza entre la primera categoría y la categoría de referencia no se solapan. Es FALSE para la primera categoría (que es la de referencia) y cualquiera otra categoría dentro del segmento con intervalos de confianza que se solapen con ella."
+    },
+    "RULE-020": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "NSE: rangos válidos y recodificación de educación y ocupación",
+      "note": "tanto .edu_jh como .ocu_jh tienen categorías de respuesta de 1 a 10. Se puede ver en https://aimchile.cl/wp-content/uploads/2025/06/Actualizacion-y-Manual-GSE-AIM-2023.pdf (laminas 17 y 18). [Verificado contra el manual: P1 y P2 tienen 10 opciones; map_edu = c(1,1,2,3,3,4,4,4,5,5) y map_ocu = c(1,2,3,3,3,3,4,5,6,6) coinciden con las láminas 17-18. P4 pregunta el tramo según el tamaño del hogar (láminas 19 y 22), así que el tramo ya es el YPCE y no hace falta residentes. El árbol de trabajo ya cambia el rango de .ocu_jh a 1-10 (sin commit).]"
+    },
+    "RULE-021": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "NSE: matriz GSE AIM 2023",
+      "note": "Revisa la tabla completa de AIM 2023 en el informe correspondiente (https://aimchile.cl/wp-content/uploads/2025/06/Actualizacion-y-Manual-GSE-AIM-2023.pdf). [Comparadas las 210 celdas con la lámina 14: 208 coinciden, 2 difieren. edu 4 × ocu 4 (Técnica/Univ inc × Empleados de oficina), YPCE7: código C1a, manual C1b (ISE 1,188, lámina 10). edu 5 × ocu 2 (Univ completa × Oficiales, operarios y artesanos), YPCE2: código D, manual C3 (ISE 1,052, lámina 10).]"
+    },
+    "RULE-022": {
+      "verdict": "confirmed",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "NSE: asignación del GSE a cada fila"
+    },
+    "RULE-030": {
+      "verdict": "wrong",
+      "at": "2026-11-26T13:21:21-03:00",
+      "title": "Disposición final de casos AAPOR"
+    }
+  }
+}

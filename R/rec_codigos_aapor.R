@@ -3,8 +3,20 @@
 #' @description
 #' Recodificación de códigos de disposición final de casos según AAPOR.
 #'
-#' Tabla de cógidos a partir de Casen 2015
+#' El grupo se obtiene de los dos primeros dígitos del código: 11, 12, 21, 22, 23, 31 y 39.
+#' Los códigos 400 a 499 son 40, no elegible. Hay tres excepciones: 2111 y 2112 (rechazo del
+#' hogar y del seleccionado) son 21, rechazo, y 240 es 22, no contacto.
 #'
+#' El 240 no es un código de AAPOR, sino de los cuestionarios DESUC: persona seleccionada no
+#' ubicable o que no puede atender. Equivale a 2.21, *Selected respondent unavailable*, que
+#' AAPOR (2023) ubica en 2.20, *Non-contact*.
+#'
+#' Los demás códigos (por ejemplo, 201 o 320 a 389) no tienen grupo: quedan en `NA` y se
+#' informan con un warning. Los `NA` de entrada se mantienen sin warning.
+#'
+#' Tabla de códigos a partir de Casen 2015:
+#'
+#' ```
 #' val                                                      label
 #' 110                                        Entrevista completa
 #' 120                                         Entrevista parcial
@@ -31,24 +43,40 @@
 #' 461                             Vivienda particular desocupada
 #' 462                      Vivienda de veraneo o de uso temporal
 #' 463                                     Otra razón no elegible
+#' ```
 #'
-#' @param codigo integer. Código de disposición final de casos
+#' @param codigo Código de disposición final de casos: número, o texto con el número.
 #'
-#' @return factor con cófigos agrupados.
+#' @return vector `haven_labelled` con los códigos agrupados.
+#'
+#' @seealso [tasas_aapor()] para calcular tasas de respuesta.
 #' @export
 #'
-#' @examples rec_cdf(c(110, 213))
+#' @examples rec_cdf(c(110, 212, 2111, 240))
 rec_cdf <- function(codigo) {
+  num <- desuc_codigo_numerico(codigo)
+
   cdf <- dplyr::case_when(
-    codigo %/% 10 == 11 ~ 11L,
-    codigo %/% 10 == 12 ~ 12L,
-    codigo %/% 10 == 21 ~ 21L,
-    codigo %/% 10 == 22 ~ 22L,
-    codigo %/% 10 == 23 ~ 23L,
-    codigo %/% 10 == 31 ~ 31L,
-    codigo %/% 10 == 39 ~ 39L,
-    codigo %/% 100 == 4 ~ 40L
+    num %in% c(2111, 2112) ~ 21L,
+    num == 240 ~ 22L,
+    num %/% 10 == 11 ~ 11L,
+    num %/% 10 == 12 ~ 12L,
+    num %/% 10 == 21 ~ 21L,
+    num %/% 10 == 22 ~ 22L,
+    num %/% 10 == 23 ~ 23L,
+    num %/% 10 == 31 ~ 31L,
+    num %/% 10 == 39 ~ 39L,
+    num %/% 100 == 4 ~ 40L
   )
+
+  sin_grupo <- unique(as.vector(codigo)[is.na(cdf) & !is.na(codigo)])
+  if (length(sin_grupo) > 0) {
+    warning(
+      "C\u00f3digos sin grupo AAPOR, quedan en NA: ",
+      paste(sort(sin_grupo), collapse = ", "),
+      call. = FALSE
+    )
+  }
 
   haven::labelled(
     cdf,
@@ -63,4 +91,12 @@ rec_cdf <- function(codigo) {
       "NE - No Elegible" = 40L
     )
   )
+}
+
+# Código como número. El texto que no es un número queda en NA.
+desuc_codigo_numerico <- function(x) {
+  if (is.factor(x) || is.character(x)) {
+    return(suppressWarnings(as.numeric(as.character(x))))
+  }
+  as.vector(unclass(x))
 }

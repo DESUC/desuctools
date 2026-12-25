@@ -4,11 +4,18 @@
 \alias{alch_create_df}
 \title{Construye tibble de respuestas desde la lista de Alchemer}
 \usage{
-alch_create_df(ls_alchemer)
+alch_create_df(ls_alchemer, expandir = FALSE, sep = " | ")
 }
 \arguments{
 \item{ls_alchemer}{List. Objeto parseado de la API de Alchemer; debe contener
 el elemento \code{data} con las respuestas (lista de respuestas).}
+
+\item{expandir}{logical. Si es \code{TRUE}, crea una columna de texto por
+subpregunta y reúne en un texto las respuestas múltiples. Por defecto
+\code{FALSE}.}
+
+\item{sep}{character. Separador de las respuestas múltiples cuando
+\code{expandir = TRUE}.}
 }
 \value{
 Tibble. Una fila por respuesta de encuesta con las columnas de
@@ -27,8 +34,14 @@ con el texto de la pregunta (etiquetas HTML son limpiadas).
 \details{
 \itemize{
 \item Si una pregunta no tiene \code{answer}, el valor resultante será \code{NA}.
-\item Respuestas múltiples por misma pregunta se colapsan en una cadena
-separada por \code{"; "}.
+\item Con \code{expandir = FALSE}, las subpreguntas y las opciones marcadas que
+Alchemer entrega fuera de \code{answer} no se incluyen. Un \code{answer} con
+varios valores queda como columna de lista, y la función falla si esa misma
+respuesta viene como texto en otra encuesta: usar \code{expandir = TRUE}.
+\item Con \code{expandir = TRUE}, cada subpregunta (matrices y grillas) queda en
+una columna \code{var<id>_<id de la subpregunta>}, con la etiqueta
+\code{"pregunta - subpregunta"}. Las opciones marcadas de una misma pregunta
+se unen con \code{sep}. Todas las columnas \code{var*} son de texto.
 \item La función asume que \code{ls_alchemer[["data"]]} es una lista con la
 estructura estándar de la API (cada elemento contiene sub-listas con
 elementos \code{id}, \code{question}, \code{answer} entre otros).
@@ -39,6 +52,8 @@ elementos \code{id}, \code{question}, \code{answer} entre otros).
 resp <- alch_get_survey_responses(survey_id = 8487186)
 df <- alch_create_df(resp)
 head(df)
+# una columna por subpregunta y respuestas múltiples en un texto
+alch_create_df(resp, expandir = TRUE)
 # ver label de la columna var3
 attr(df$var3, "label")
 }

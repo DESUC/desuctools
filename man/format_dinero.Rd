@@ -4,13 +4,17 @@
 \alias{format_dinero}
 \title{Dinero en formato $}
 \usage{
-format_dinero(x, digits = 0)
+format_dinero(x, digits = 0, trim = FALSE)
 }
 \arguments{
 \item{x}{numeric}
 
 \item{digits}{cantidad de dígitos del número entero que se quiere obtener.
 Por defecto digits = 0.}
+
+\item{trim}{logical. Si es \code{FALSE} (por defecto), los textos se rellenan con espacios
+para que todos tengan el mismo ancho. Con \code{TRUE} no se agregan espacios, lo que
+conviene para insertar los valores en un párrafo.}
 }
 \value{
 character

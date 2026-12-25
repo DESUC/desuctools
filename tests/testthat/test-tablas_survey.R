@@ -17,7 +17,7 @@ d <- data.frame(
   wgt = c(rep(0.5, 10), rep(1.5, 10))
 )
 
-s <- srvyr::as_survey_design(d, weights = wgt)
+s <- survey::svydesign(ids = ~1, weights = ~wgt, data = d)
 # svy_tabla_var_segmento ---------------------------------------------------------
 
 # Resultados sin segmentos
@@ -299,7 +299,7 @@ test_that("svy_tabla_vars_segmentos permite que .vars y .segmentos coincidan", {
 test_that("una columna llamada 'total' no interfiere con el total interno", {
   d_tot <- d
   d_tot$total <- d_tot$esc
-  s_tot <- srvyr::as_survey_design(d_tot, weights = wgt)
+  s_tot <- survey::svydesign(ids = ~1, weights = ~wgt, data = d_tot)
 
   result <- svy_tabla_var_segmento(s_tot, .var = "total")
 
@@ -344,7 +344,7 @@ test_that("prop_val es NA si el segmento no tiene casos válidos", {
     ifelse(d_na$x == "a", 9, unclass(d_na$lab_na)),
     labels = c("Sí" = 1, "No" = 0, "NS/NR" = 9)
   )
-  s_na <- srvyr::as_survey_design(d_na, weights = wgt)
+  s_na <- survey::svydesign(ids = ~1, weights = ~wgt, data = d_na)
 
   # Con prop = 1 el método xlogit para el CI genera warnings esperables.
   result <- suppressWarnings(
@@ -367,4 +367,37 @@ test_that("diff_sig se calcula cuando vartype incluye ci", {
 
   result_se <- svy_tabla_var_segmento(s, .var = "fct", vartype = "se")
   expect_false("diff_sig" %in% names(result_se))
+})
+
+test_that("el intervalo es NaN con prop 0 o 1, sin depender del redondeo", {
+  eps <- .Machine$double.eps
+  tab <- data.frame(
+    prop = c(0, eps, 0.5, 1 - 2 * eps, 1, 1 + 2 * eps, NA),
+    prop_low = c(0, 0, 0.4, 1, 1, 1, NA),
+    prop_upp = c(0, 0, 0.6, 1, 1, 1, NA)
+  )
+  r <- desuc_svy_ic_degenerado(tab)
+
+  expect_equal(r$prop_low, c(NaN, NaN, 0.4, NaN, NaN, NaN, NA))
+  expect_equal(r$prop_upp, c(NaN, NaN, 0.6, NaN, NaN, NaN, NA))
+
+  sin_ic <- tab["prop"]
+  expect_identical(desuc_svy_ic_degenerado(sin_ic), sin_ic)
+})
+
+test_that("una categoría con el 100% del segmento no tiene intervalo ni diff_sig", {
+  datos <- data.frame(
+    seg = factor(rep(c("a", "b"), each = 30)),
+    v = factor(c(rep("Sí", 30), rep(c("Sí", "No"), 15)), levels = c("Sí", "No")),
+    w = seq(0.1, 6, by = 0.1)
+  )
+  dis <- survey::svydesign(ids = ~1, weights = ~w, data = datos)
+  r <- suppressWarnings(svy_tabla_vars_segmentos(dis, v, seg))
+  a <- r[r$segmento_cat == "a", ]
+  b <- r[r$segmento_cat == "b", ]
+
+  expect_equal(a$prop, c(1, 0))
+  expect_true(all(is.nan(c(a$prop_low, a$prop_upp))))
+  expect_true(all(is.na(a$diff_sig)))
+  expect_true(all(is.finite(c(b$prop_low, b$prop_upp))))
 })

@@ -24,6 +24,13 @@ tabla_categoria <- function(.df, .var, .wt = NULL, miss = NULL) {
     v_wgt <- .df[[.wt]]
   }
 
+  # RULE-001: un caso con peso NA se excluye; el aviso lo da tabla_categorias().
+  if (anyNA(v_wgt)) {
+    peso_ok <- !is.na(v_wgt)
+    v_pregunta <- v_pregunta[peso_ok]
+    v_wgt <- v_wgt[peso_ok]
+  }
+
   df_agg <- data.frame(
     casos = v_wgt,
     pregunta_cat = forcats::as_factor(v_pregunta)
@@ -56,7 +63,12 @@ tabla_categoria <- function(.df, .var, .wt = NULL, miss = NULL) {
 
   # Agrega el porcentaje válido si es que se señalan categorias perdidas.
   if (!is.null(miss)) {
-    tab <- tabla_prop_val(tab, miss = miss)
+    # RULE-004: los códigos de `miss` (p. ej. 9) también se reconocen por su
+    # etiqueta en variables labelled.
+    tab <- tabla_prop_val(
+      tab,
+      miss = c(miss, desuc_miss_etiquetas(v_pregunta, miss))
+    )
   }
 
   # Orden de variables de salida
@@ -104,6 +116,10 @@ tabla_categorias <- function(.df, ..., .wt = NULL, miss = NULL) {
 
   vars <- tidyselect::eval_select(expr = expr(c(...)), data = .df)
   vars <- names(vars)
+
+  if (!is.null(.wt)) {
+    desuc_advertir_pesos_na(.df[[.wt]])
+  }
 
   tab <- map(
     vars,
@@ -210,17 +226,50 @@ desuc_eval_select_names <- function(data, sel_quo, allow_null = FALSE) {
   names(sel)
 }
 
-desuc_is_categorical_var <- function(x) {
+desuc_is_categorical_var <- function(x, miss = NULL) {
   if (is.factor(x) || is.character(x)) {
     return(TRUE)
   }
 
   if (inherits(x, "haven_labelled")) {
     labels <- attr(x, "labels", exact = TRUE)
-    return(!is.null(labels) && length(labels) > 0)
+    if (is.null(labels) || length(labels) == 0) {
+      return(FALSE)
+    }
+    # RULE-007: si todas las etiquetas son códigos de `miss` (p. ej. edad con
+    # NS = 99), la variable es numérica y se promedia sin esos códigos.
+    if (!is.null(miss) && all(labels %in% miss)) {
+      return(FALSE)
+    }
+    return(TRUE)
   }
 
   FALSE
+}
+
+# Etiquetas de los códigos de `miss` en una variable labelled.
+desuc_miss_etiquetas <- function(x, miss) {
+  labels <- attr(x, "labels", exact = TRUE)
+  if (is.null(labels) || is.null(miss)) {
+    return(NULL)
+  }
+  names(labels)[labels %in% miss]
+}
+
+# Vector numérico sin atributos (labelled -> double).
+desuc_como_numero <- function(x) {
+  if (inherits(x, "haven_labelled")) {
+    return(as.vector(unclass(x)))
+  }
+  x
+}
+
+desuc_advertir_pesos_na <- function(w) {
+  n_na <- sum(is.na(w))
+  if (n_na > 0) {
+    warning("Se excluyeron ", n_na, " casos con ponderador NA.", call. = FALSE)
+  }
+  invisible(n_na)
 }
 
 desuc_is_missing_category <- function(x, miss = NULL) {
@@ -264,7 +313,10 @@ tabla_total_prop <- function(.df) {
   tab_tot$segmento_var <- unique(.df$segmento_var)
   tab_tot$segmento_lab <- unique(.df$segmento_lab)
 
-  tab_tot$segmento_cat <- "Total"
+  # Factor con "Total" al final, sin perder un nivel NA del segmento.
+  niveles <- c(levels(.df$segmento_cat), "Total")
+  .df$segmento_cat <- factor(.df$segmento_cat, levels = niveles, exclude = NULL)
+  tab_tot$segmento_cat <- factor("Total", levels = niveles, exclude = NULL)
 
   tab_tot$pregunta_var <- unique(.df$pregunta_var)
   tab_tot$pregunta_lab <- unique(.df$pregunta_lab)
@@ -321,12 +373,26 @@ tabla_var_segmento <- function(
     segmento_lab <- attr(.df[[.segmento]], "label", exact = TRUE) %||% "-"
   }
 
+  # RULE-001: un caso con peso NA se excluye; el aviso lo da
+  # tabla_vars_segmentos().
+  if (anyNA(v_wgt)) {
+    peso_ok <- !is.na(v_wgt)
+    v_pregunta <- v_pregunta[peso_ok]
+    v_wgt <- v_wgt[peso_ok]
+    v_segmento <- v_segmento[peso_ok]
+  }
+
   df_agg <- data.frame(
     casos = v_wgt,
     segmento_cat = forcats::as_factor(v_segmento)
   )
 
-  if (desuc_is_categorical_var(v_pregunta)) {
+  # RULE-001: las filas con segmento NA forman su propia categoría.
+  if (anyNA(df_agg$segmento_cat)) {
+    df_agg$segmento_cat <- forcats::fct_na_value_to_level(df_agg$segmento_cat)
+  }
+
+  if (desuc_is_categorical_var(v_pregunta, miss = miss)) {
     # Caso en que pregunta es labelled, factor o string: se calcula proporción.
     df_agg$pregunta_cat <- forcats::as_factor(v_pregunta)
 
@@ -360,14 +426,15 @@ tabla_var_segmento <- function(
     if (!is.null(miss)) {
       # Para variables labelled, los códigos de `miss` (p.ej. 9) deben
       # reconocerse también por su etiqueta una vez convertidos a factor.
-      labels <- attr(v_pregunta, "labels", exact = TRUE)
-      miss_lab <- if (is.null(labels)) NULL else names(labels)[labels %in% miss]
-
-      tab <- tabla_prop_val(tab, miss = c(miss, miss_lab), by = "segmento_cat")
+      tab <- tabla_prop_val(
+        tab,
+        miss = c(miss, desuc_miss_etiquetas(v_pregunta, miss)),
+        by = "segmento_cat"
+      )
     }
   } else {
     # Caso en que pregunta sea numérica: se calcula promedio.
-    df_agg$pregunta_cat <- v_pregunta
+    df_agg$pregunta_cat <- desuc_como_numero(v_pregunta)
 
     tab <- stats::aggregate(
       x = seq_len(nrow(df_agg)), # índices de fila
@@ -395,8 +462,15 @@ tabla_var_segmento <- function(
       x_val <- !is.na(x) & !(x %in% miss)
       w <- df_agg[["casos"]]
 
+      niveles <- c(levels(tab$segmento_cat), "Total")
+      tab$segmento_cat <- factor(
+        tab$segmento_cat,
+        levels = niveles,
+        exclude = NULL
+      )
+
       tab_tot <- data.frame(
-        segmento_cat = "Total",
+        segmento_cat = factor("Total", levels = niveles, exclude = NULL),
         casos = sum(w, na.rm = TRUE),
         casos_val = sum(w[x_val], na.rm = TRUE),
         mean = desuc_weighted_mean(x = x[x_val], w = w[x_val]),
@@ -487,6 +561,10 @@ tabla_vars_segmentos.data.frame <- function(
     sel_quo = rlang::enquo(.segmentos),
     allow_null = TRUE
   )
+
+  if (!is.null(wt_chr)) {
+    desuc_advertir_pesos_na(.df[[wt_chr]])
+  }
 
   tab <- purrr::map(
     vars,

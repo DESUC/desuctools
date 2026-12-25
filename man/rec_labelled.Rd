@@ -10,10 +10,14 @@ rec_labelled(.vec, ls_niveles)
 \item{.vec}{\code{labelled_haven}: vector/variable a recodificar}
 
 \item{ls_niveles}{\code{list}: lista con recodificaciones.
-Debe cumplir un formato específico.}
+Cada nombre debe tener la forma \code{"valor-Etiqueta"}, con valor
+entero (puede ser negativo: \code{"-88-No sabe"}). Si un valor está en
+más de una categoría, se usa la primera.}
 }
 \value{
-vector labelled_haven
+vector labelled_haven. Los valores que no están en \code{ls_niveles} quedan en \code{NA}
+con un warning que los nombra. Los \code{NA} de \code{.vec} se mantienen, sin warning, salvo que
+\code{ls_niveles} los recodifique.
 }
 \description{
 Recodificación de un vector labelled_haven utilizando una lista de etiquetas y niveles.

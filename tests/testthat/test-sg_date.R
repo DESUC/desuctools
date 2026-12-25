@@ -34,7 +34,7 @@ test_that("sg_date function works correctly", {
   # Test 5: Verificar que lance un error con una hora incorrecta
   expect_error(
     sg_date(as.Date("2024-08-26"), hora = "medianoche"),
-    "Error: 'hora' debe ser 'mañana' o 'tarde'."
+    "'hora' debe ser 'ma.+ana' o 'tarde'"
   )
 
   # Test 6: Verificar que el valor por defecto de 'hora' es 'mañana'

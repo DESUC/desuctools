@@ -1,0 +1,7 @@
+covr::package_coverage(type = "none"), tests sin API en vivo, R 4.6.2, LANG=en_US.UTF-8, 2026-11-26
+TOTAL 70.0
+R/fct_educacion.R 0.0 | R/helpers_moe.R 0.0 | R/rec_codigos_aapor.R 0.0 | R/rut_informacion.R 0.0
+R/output_print.R 36.7 | R/alchemer_functions.R 49.3 | R/include_graphics2.R 53.6 | R/edad_rut.R 82.6
+R/graficos_output.R 83.1 | R/rec_nse_aim2023.R 88.2 | R/sg_get_data.R 90.0 | R/helpers_variables.R 91.4
+R/sg_get.R 95.7 | R/rec_variables.R 96.6 | R/rev_niveles.R 96.8 | R/tablas_survey.R 98.4 | R/tablas_output.R 99.0
+100.0: comuna_orden, fct_case_when, format_print, rec_labelled, rec_ortografia, region_orden, sg_date, varnames_to_label

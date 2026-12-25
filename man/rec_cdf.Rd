@@ -7,17 +7,28 @@
 rec_cdf(codigo)
 }
 \arguments{
-\item{codigo}{integer. Código de disposición final de casos}
+\item{codigo}{Código de disposición final de casos: número, o texto con el número.}
 }
 \value{
-factor con cófigos agrupados.
+vector \code{haven_labelled} con los códigos agrupados.
 }
 \description{
 Recodificación de códigos de disposición final de casos según AAPOR.
 
-Tabla de cógidos a partir de Casen 2015
+El grupo se obtiene de los dos primeros dígitos del código: 11, 12, 21, 22, 23, 31 y 39.
+Los códigos 400 a 499 son 40, no elegible. Hay tres excepciones: 2111 y 2112 (rechazo del
+hogar y del seleccionado) son 21, rechazo, y 240 es 22, no contacto.
 
-val                                                      label
+El 240 no es un código de AAPOR, sino de los cuestionarios DESUC: persona seleccionada no
+ubicable o que no puede atender. Equivale a 2.21, \emph{Selected respondent unavailable}, que
+AAPOR (2023) ubica en 2.20, \emph{Non-contact}.
+
+Los demás códigos (por ejemplo, 201 o 320 a 389) no tienen grupo: quedan en \code{NA} y se
+informan con un warning. Los \code{NA} de entrada se mantienen sin warning.
+
+Tabla de códigos a partir de Casen 2015:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{val                                                      label
 110                                        Entrevista completa
 120                                         Entrevista parcial
 211                                   Se rechazó la entrevista
@@ -43,7 +54,11 @@ val                                                      label
 461                             Vivienda particular desocupada
 462                      Vivienda de veraneo o de uso temporal
 463                                     Otra razón no elegible
+}\if{html}{\out{</div>}}
 }
 \examples{
-rec_cdf(c(110, 213))
+rec_cdf(c(110, 212, 2111, 240))
+}
+\seealso{
+\code{\link[=tasas_aapor]{tasas_aapor()}} para calcular tasas de respuesta.
 }
