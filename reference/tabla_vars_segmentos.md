@@ -28,6 +28,8 @@ tabla_vars_segmentos(
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
+  deff = FALSE,
   ...
 )
 
@@ -39,6 +41,8 @@ tabla_vars_segmentos(
   miss = NULL,
   vartype = c("ci", "se"),
   level = 0.95,
+  casos_se = TRUE,
+  deff = FALSE,
   ...
 )
 ```
@@ -82,6 +86,17 @@ tabla_vars_segmentos(
 - level:
 
   double. Nivel de confianza para intervalos.
+
+- casos_se:
+
+  logical. Con diseño complejo, si es `FALSE` omite `casos_se` y
+  `casos_val_se`.
+
+- deff:
+
+  logical. Con diseño `survey.design2`, si es `TRUE` agrega `deff`, `gl`
+  y `n_upm`. Ver
+  [`svy_tabla_vars_segmentos()`](svy_tabla_vars_segmentos.md).
 
 ## Value
 

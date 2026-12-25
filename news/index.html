@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">desuctools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,8 +33,91 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="desuctools-030">desuctools 0.3.0<a class="anchor" aria-label="anchor" href="#desuctools-030"></a></h2>
+<div class="section level3">
+<h3 id="cambios-incompatibles-0-3-0">Cambios incompatibles<a class="anchor" aria-label="anchor" href="#cambios-incompatibles-0-3-0"></a></h3>
+<ul><li>Se eliminan <code>rec_ortografia()</code>, que no tenía uso, y el dataset <code>corpus_rae</code>, que solo usaba esa función.</li>
+<li>
+<code><a href="../reference/rec_cdf.html">rec_cdf()</a></code> clasifica tres códigos que antes quedaban en <code>NA</code>: 2111 y 2112 (rechazo del hogar y del seleccionado) son 21, rechazo, y 240 es 22, no contacto (código DESUC, equivalente a 2.21 de AAPOR). <strong>Las tablas de disposición final de bases con esos códigos cambian.</strong> Los demás códigos sin grupo, como 201, siguen en <code>NA</code>, ahora con un warning que los nombra. También acepta códigos como texto.</li>
+<li>
+<code><a href="../reference/rec_labelled.html">rec_labelled()</a></code> falla con un mensaje claro si un nombre de <code>ls_niveles</code> no tiene la forma “valor-Etiqueta”. Antes generaba etiquetas <code>NA</code> sin aviso.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="corrección-de-errores-0-3-0">Corrección de errores<a class="anchor" aria-label="anchor" href="#correcci%C3%B3n-de-errores-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/rec_labelled.html">rec_labelled()</a></code> ya no se detiene con valores sin categoría: quedan en <code>NA</code>, con un warning que los nombra. Los <code>NA</code> sin entrada en <code>ls_niveles</code> se mantienen. Acepta códigos finales negativos (“-88-No sabe”), que antes perdían el signo. Es unas 500 veces más rápida con 100 mil casos.</li>
+<li>
+<code><a href="../reference/edad_rut.html">edad_rut()</a></code> acepta fecha-hora (<code>POSIXct</code>), que antes daba edades de millones de años, y devuelve <code>NA</code> si la fecha es <code>NA</code>, en vez de detenerse. Es unas 150 veces más rápida con 100 mil casos.</li>
+<li>
+<code><a href="../reference/svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code> entrega siempre <code>NaN</code> en <code>prop_low</code> y <code>prop_upp</code>, y <code>NA</code> en <code>diff_sig</code>, si una categoría reúne el 100% del segmento. Antes el intervalo era <code>NaN</code> o [1, 1] según el redondeo de cada plataforma.</li>
+<li>Se repone <code><a href="../reference/svy_tabla_var_segmentos.html">svy_tabla_var_segmentos()</a></code>, retirada en 2023 y todavía usada en scripts de proyectos. Está obsoleta: emite un warning y entrega la tabla de <code><a href="../reference/svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="funciones-y-argumentos-nuevos-0-3-0">Funciones y argumentos nuevos<a class="anchor" aria-label="anchor" href="#funciones-y-argumentos-nuevos-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/moe.html">moe_prop()</a></code> y <code><a href="../reference/moe.html">moe_mean()</a></code>: margen de error muestral de proporciones y medias, con corrección de población finita y efecto de diseño.</li>
+<li>
+<code><a href="../reference/deff_kish.html">deff_kish()</a></code>: efecto de diseño por desigualdad de los ponderadores. No considera la conglomeración.</li>
+<li>
+<code><a href="../reference/repartir_enteros.html">repartir_enteros()</a></code>: reparte un total en enteros proporcionales por el método del mayor resto, con un mínimo opcional por grupo.</li>
+<li>
+<code><a href="../reference/tasas_aapor.html">tasas_aapor()</a></code>: tasas de respuesta, cooperación, rechazo y contacto de AAPOR. El argumento <code>tabla</code> traduce códigos propios del cuestionario y <code>e</code> no tiene valor por defecto.</li>
+<li>
+<code><a href="../reference/svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code> y <code><a href="../reference/tabla_vars_segmentos.html">tabla_vars_segmentos()</a></code> tienen el argumento <code>deff</code>. Con <code>deff = TRUE</code> agregan <code>deff</code>, <code>gl</code> (grados de libertad) y <code>n_upm</code> de cada segmento. Solo para diseños <code>survey.design2</code>.</li>
+<li>
+<code><a href="../reference/alch_create_df.html">alch_create_df()</a></code> tiene los argumentos <code>expandir</code> y <code>sep</code>. Con <code>expandir = TRUE</code> crea una columna por subpregunta y une las respuestas múltiples en un texto. Por defecto no cambia la salida.</li>
+<li>
+<code><a href="../reference/format_clp.html">format_clp()</a></code>, <code><a href="../reference/format_dinero.html">format_dinero()</a></code> y <code><a href="../reference/format_num.html">format_num()</a></code> tienen el argumento <code>trim</code>. Con <code>trim = TRUE</code> no se rellena con espacios.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="tests-0-3-0">Tests<a class="anchor" aria-label="anchor" href="#tests-0-3-0"></a></h3>
+<ul><li>Tests para todo lo anterior. <code>deff</code>, <code>gl</code> y <code>n_upm</code> se contrastan con el paquete <code>survey</code>.</li>
+<li>Se actualizan dos tests que fallaban: la descarga binaria de <code><a href="../reference/include_graphics2.html">include_graphics2()</a></code> y el HTML de <code><a href="../reference/kable_desuc.html">kable_desuc()</a></code>, que cambió con las versiones nuevas de <code>knitr</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0.9006" id="desuctools-0209006">desuctools 0.2.0.9006<a class="anchor" aria-label="anchor" href="#desuctools-0209006"></a></h2>
-<ul><li>Se hacen explícitos los estados de las funciones que consultan APIs externas:
+<ul><li><p><strong>Cambio incompatible:</strong> <code>regiones_y_comunas</code> queda solo con información administrativa (13 variables). Se retiraron <code>educ_sup_com</code>, <code>hacinamiento</code>, <code>allegamiento_int</code>, <code>carente_ser_bas</code>, <code>carente_entorno</code> y <code>decil</code>, que no tenían año ni fuente documentados. Para obtener valores actualizados se usa <code>comunas_indicadores</code>; por ejemplo, para el hacinamiento 2024: <code>subset(comunas_indicadores, indicador == "hacinamiento" &amp; anio == 2024)</code>, y se une por <code>comuna18</code>.</p></li>
+<li>
+<p>Nuevo dataset <code>comunas_indicadores</code>: indicadores comunales en formato largo (comuna, año, fuente, indicador), con método, cobertura, n, error estándar e intervalo de confianza:</p>
+<ul><li>Casen 2024: estimación directa de los 6 indicadores anteriores. Solo se publica con al menos 30 hogares y un CV de 30 % o menos.</li>
+<li>SAE del MDSF de pobreza por ingresos y multidimensional, 2022 y 2024.</li>
+<li>ENUSC 2023 y 2025: victimización de hogares, estimación directa en zonas urbanas.</li>
+<li>Censo 2017 y 2024: proporción de inmigrantes internacionales.</li>
+</ul></li>
+<li>
+<p><code><a href="../reference/svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code> y <code><a href="../reference/tabla_vars_segmentos.html">tabla_vars_segmentos()</a></code> con diseño complejo se calculan directamente con <code>survey</code>, sin <code>srvyr</code>:</p>
+<ul><li>Son unas 12 veces más rápidas (20 variables × 5 segmentos: de 3,6 a 0,3 segundos).</li>
+<li>Las estimaciones, errores estándar e intervalos son los mismos que antes (diferencia menor que 1e-10 en los tests de equivalencia).</li>
+<li>Ahora funcionan con diseños posestratificados o calibrados (<code><a href="https://rdrr.io/pkg/survey/man/postStratify.html" class="external-link">survey::postStratify()</a></code>), que antes fallaban con “incorrect number of dimensions”.</li>
+<li>
+<code>srvyr</code> pasa de Imports a Suggests. Solo se usa con diseños de <code>srvyr</code> que no son <code>survey.design2</code> (por ejemplo, pesos replicados).</li>
+</ul></li>
+<li><p><code><a href="../reference/svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code> y <code><a href="../reference/tabla_vars_segmentos.html">tabla_vars_segmentos()</a></code> con diseño complejo tienen el argumento <code>casos_se</code>. Con <code>casos_se = FALSE</code> omiten <code>casos_se</code> y <code>casos_val_se</code> y no calculan esos errores. Por defecto se mantienen.</p></li>
+<li><p>Se eliminó <code>R/helpers_moe.R</code>, código interno sin uso.</p></li>
+<li>
+<p>Cambios de comportamiento en las tablas (corrección de bugs; los resultados pueden cambiar en bases ya procesadas):</p>
+<ul><li>
+<code><a href="../reference/tabla_vars_segmentos.html">tabla_vars_segmentos()</a></code> y <code><a href="../reference/tabla_categorias.html">tabla_categorias()</a></code> sin diseño complejo: un caso con ponderador NA se excluye y se avisa cuántos casos se excluyeron. Antes, la celda completa quedaba en 0.</li>
+<li>
+<code><a href="../reference/tabla_vars_segmentos.html">tabla_vars_segmentos()</a></code> sin diseño complejo: las filas con segmento NA forman la categoría NA del segmento (y cuentan en el total). Antes desaparecían sin aviso.</li>
+<li>
+<code>tabla_categorias(miss = 9)</code> excluye la categoría etiquetada con el código 9 de <code>prop_val</code>, como las demás funciones. Antes solo funcionaba con la etiqueta (<code>miss = "NS"</code>).</li>
+<li>Una variable labelled cuyas etiquetas son todas códigos de <code>miss</code> (por ejemplo, edad con <code>NS = 99</code>) se trata como numérica: se calcula la media sin esos códigos.</li>
+<li>
+<code><a href="../reference/svy_diff_sig.html">svy_diff_sig()</a></code> compara cada categoría contra la primera categoría válida del segmento; las categorías de <code>miss</code> y NA quedan en NA. En medias, cada segmento se compara contra el primero. Antes, una categoría era significativa si no se traslapaba con alguna otra. Nuevo argumento <code>miss</code>.</li>
+</ul></li>
+<li>
+<p><code><a href="../reference/rec_nse_aim2023.html">rec_nse_aim2023()</a></code> (corrección de bugs; los GSE asignados pueden cambiar en bases ya procesadas):</p>
+<ul><li>Cada persona recibe el GSE de su propia combinación, en el orden de entrada. Antes, con combinaciones repetidas o con algún NA/99, <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> reordenaba las filas y el GSE quedaba asignado a otras personas sin aviso.</li>
+<li>La matriz coincide con la lámina 14 del manual AIM 2023. Cambian dos celdas: Técnica o universitaria incompleta × Empleados de oficina en YPCE7 pasa de C1a a C1b, y Universitaria completa × Oficiales, operarios y artesanos en YPCE2 pasa de D a C3.</li>
+<li>
+<code>.ocu_jh</code> acepta los 10 códigos del cuestionario (antes 1-9). La documentación describe los códigos crudos del cuestionario y ya no menciona un argumento <code>residentes</code>.</li>
+</ul></li>
+<li><p><code>DESCRIPTION</code>: se requiere R &gt;= 4.4.0 (CVE-2024-27322) y se declaran las versiones mínimas que el código usa: httr2 &gt;= 1.1.0, purrr &gt;= 1.0.0, rlang &gt;= 1.1.0 y tidyr &gt;= 1.3.0.</p></li>
+<li><p>Tests: caracterización de los 48 exports y tests independientes del locale y de las credenciales del entorno.</p></li>
+<li>
+<p>Se hacen explícitos los estados de las funciones que consultan APIs externas:</p>
 <ul><li>
 <code><a href="../reference/alch_get_survey_responses.html">alch_get_survey_responses()</a></code> y <code><a href="../reference/alch_get_survey_contacts.html">alch_get_survey_contacts()</a></code> comparten una única implementación interna de validación y paginación (<code>alch_get_paginado()</code>). Con <code>page = "all"</code>, si Alchemer responde <code>result_ok = FALSE</code> se entrega un error con el mensaje de la API (antes fallaba con un error críptico).</li>
 <li>
@@ -46,7 +129,7 @@
 <li>
 <code><a href="../reference/include_graphics2.html">include_graphics2()</a></code>: en salida LaTeX, la decisión entre figura original, figura alternativa o <code>handler</code> queda en una función interna (<code>latex_img_estado()</code>). La figura que se termina usando es la que se revisa para descargar si es URL.</li>
 </ul></li>
-<li>Nuevos tests con respuestas HTTP simuladas (sin red ni credenciales) para la paginación de Alchemer y los estados de <code><a href="../reference/sg_get.html">sg_get()</a></code>.</li>
+<li><p>Nuevos tests con respuestas HTTP simuladas (sin red ni credenciales) para la paginación de Alchemer y los estados de <code><a href="../reference/sg_get.html">sg_get()</a></code>.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0.9005" id="desuctools-0209005">desuctools 0.2.0.9005<a class="anchor" aria-label="anchor" href="#desuctools-0209005"></a></h2>

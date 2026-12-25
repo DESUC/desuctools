@@ -9,7 +9,7 @@ Función genérica que funciona con data.frames regulares y objetos tbl_svy."><m
 
     <a class="navbar-brand me-2" href="../index.html">desuctools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,6 +63,8 @@ Función genérica que funciona con data.frames regulares y objetos tbl_svy.</p>
 <span>  miss <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vartype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci"</span>, <span class="st">"se"</span><span class="op">)</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  casos_se <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  deff <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -74,6 +76,8 @@ Función genérica que funciona con data.frames regulares y objetos tbl_svy.</p>
 <span>  miss <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vartype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci"</span>, <span class="st">"se"</span><span class="op">)</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  casos_se <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  deff <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -116,6 +120,16 @@ Función genérica que funciona con data.frames regulares y objetos tbl_svy.</p>
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>double. Nivel de confianza para intervalos.</p></dd>
+
+
+<dt id="arg-casos-se">casos_se<a class="anchor" aria-label="anchor" href="#arg-casos-se"></a></dt>
+<dd><p>logical. Con diseño complejo, si es <code>FALSE</code> omite <code>casos_se</code> y
+<code>casos_val_se</code>.</p></dd>
+
+
+<dt id="arg-deff">deff<a class="anchor" aria-label="anchor" href="#arg-deff"></a></dt>
+<dd><p>logical. Con diseño <code>survey.design2</code>, si es <code>TRUE</code> agrega <code>deff</code>, <code>gl</code> y
+<code>n_upm</code>. Ver <code><a href="svy_tabla_vars_segmentos.html">svy_tabla_vars_segmentos()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

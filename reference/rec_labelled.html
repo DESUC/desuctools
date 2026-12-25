@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">desuctools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,12 +52,16 @@
 
 <dt id="arg-ls-niveles">ls_niveles<a class="anchor" aria-label="anchor" href="#arg-ls-niveles"></a></dt>
 <dd><p><code>list</code>: lista con recodificaciones.
-Debe cumplir un formato específico.</p></dd>
+Cada nombre debe tener la forma <code>"valor-Etiqueta"</code>, con valor
+entero (puede ser negativo: <code>"-88-No sabe"</code>). Si un valor está en
+más de una categoría, se usa la primera.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>vector labelled_haven</p>
+    <p>vector labelled_haven. Los valores que no están en <code>ls_niveles</code> quedan en <code>NA</code>
+con un warning que los nombra. Los <code>NA</code> de <code>.vec</code> se mantienen, sin warning, salvo que
+<code>ls_niveles</code> los recodifique.</p>
     </div>
 
     <div class="section level2">

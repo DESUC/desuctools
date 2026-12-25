@@ -9,7 +9,7 @@ Es solo una aproximación. Puede ser inexacta para personas migrantes."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">desuctools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,8 @@ Es solo una aproximación. Puede ser inexacta para personas migrantes.</p>
 
 <dt id="arg-fecha-referencia">fecha_referencia<a class="anchor" aria-label="anchor" href="#arg-fecha-referencia"></a></dt>
 <dd><p><code>date</code>: Vector que contiene la fecha de referencia que determina la edad.
-Pueden ser una fecha pasada, actual o futura.</p></dd>
+Pueden ser una fecha pasada, actual o futura. También acepta fecha-hora (<code>POSIXct</code>);
+se usa el día en la zona horaria del vector. Con fecha <code>NA</code> la edad es <code>NA</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

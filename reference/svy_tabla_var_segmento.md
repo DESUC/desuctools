@@ -13,7 +13,9 @@ svy_tabla_var_segmento(
   .segmento = NULL,
   miss = NULL,
   vartype = c("ci", "se"),
-  level = 0.95
+  level = 0.95,
+  casos_se = TRUE,
+  deff = FALSE
 )
 ```
 
@@ -44,6 +46,15 @@ svy_tabla_var_segmento(
 - level:
 
   double. Nivel de significancia para intervalos de confianza
+
+- casos_se:
+
+  logical. Si es `FALSE`, omite `casos_se` y `casos_val_se` (más
+  rápido).
+
+- deff:
+
+  logical. Si es `TRUE`, agrega `deff`, `gl` y `n_upm`.
 
 ## Value
 

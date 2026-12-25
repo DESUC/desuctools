@@ -22,7 +22,9 @@ https://rutificador-chile.com/wp-content/uploads/2022/06/rut-a-edad.html
 - fecha_referencia:
 
   `date`: Vector que contiene la fecha de referencia que determina la
-  edad. Pueden ser una fecha pasada, actual o futura.
+  edad. Pueden ser una fecha pasada, actual o futura. También acepta
+  fecha-hora (`POSIXct`); se usa el día en la zona horaria del vector.
+  Con fecha `NA` la edad es `NA`.
 
 ## Value
 

@@ -20,8 +20,11 @@
 
 - [`comuna_orden()`](comuna_orden.md) : Orden de comuna
 
-- [`corpus_rae`](corpus_rae.md) : Corpus de Referencia del Español
-  Actual (CREA) escrito
+- [`comunas_indicadores`](comunas_indicadores.md) : Indicadores
+  comunales en el tiempo (Casen, ENUSC y Censo)
+
+- [`deff_kish()`](deff_kish.md) : Efecto de diseño de Kish por
+  ponderación
 
 - [`digitos_entero()`](digitos_entero.md) : Número de dígitos enteros.
 
@@ -78,6 +81,9 @@
 - [`kable_desuc()`](kable_desuc.md) : Función para ajustar estilo a
   tablas al momento de ser mostradas en un informe
 
+- [`moe_prop()`](moe.md) [`moe_mean()`](moe.md) : Margen de error
+  muestral
+
 - [`pregunta_orden()`](pregunta_orden.md) : Orden de preguntas según
   valor de categoría
 
@@ -92,12 +98,13 @@
 
 - [`rec_nse_aim2023()`](rec_nse_aim2023.md) : Clasificación NSE AIM 2023
 
-- [`rec_ortografia()`](rec_ortografia.md) : Corrector ortográfico
-
 - [`region_orden()`](region_orden.md) : Orden de región
 
 - [`regiones_y_comunas`](regiones_y_comunas.md) : Datos de regiones y
   comunas de Chile
+
+- [`repartir_enteros()`](repartir_enteros.md) : Repartir un total en
+  enteros proporcionales
 
 - [`rev_niveles()`](rev_niveles.md) : Invertir niveles
 
@@ -152,5 +159,7 @@
 
 - [`tabla_vars_segmentos()`](tabla_vars_segmentos.md) : Tabla de
   porcentajes de variables según segmentos.
+
+- [`tasas_aapor()`](tasas_aapor.md) : Tasas de resultado AAPOR
 
 - [`varnames_to_label()`](varnames_to_label.md) : varnames_to_label

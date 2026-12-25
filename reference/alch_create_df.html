@@ -17,7 +17,7 @@ con el texto de la pregunta (etiquetas HTML son limpiadas)."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">desuctools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ con el texto de la pregunta (etiquetas HTML son limpiadas).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">alch_create_df</span><span class="op">(</span><span class="va">ls_alchemer</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">alch_create_df</span><span class="op">(</span><span class="va">ls_alchemer</span>, expandir <span class="op">=</span> <span class="cn">FALSE</span>, sep <span class="op">=</span> <span class="st">" | "</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -64,6 +64,17 @@ con el texto de la pregunta (etiquetas HTML son limpiadas).</p>
 <dl><dt id="arg-ls-alchemer">ls_alchemer<a class="anchor" aria-label="anchor" href="#arg-ls-alchemer"></a></dt>
 <dd><p>List. Objeto parseado de la API de Alchemer; debe contener
 el elemento <code>data</code> con las respuestas (lista de respuestas).</p></dd>
+
+
+<dt id="arg-expandir">expandir<a class="anchor" aria-label="anchor" href="#arg-expandir"></a></dt>
+<dd><p>logical. Si es <code>TRUE</code>, crea una columna de texto por
+subpregunta y reúne en un texto las respuestas múltiples. Por defecto
+<code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-sep">sep<a class="anchor" aria-label="anchor" href="#arg-sep"></a></dt>
+<dd><p>character. Separador de las respuestas múltiples cuando
+<code>expandir = TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -77,8 +88,14 @@ pregunta correspondiente (texto limpio).</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p>Si una pregunta no tiene <code>answer</code>, el valor resultante será <code>NA</code>.</p></li>
-<li><p>Respuestas múltiples por misma pregunta se colapsan en una cadena
-separada por <code>"; "</code>.</p></li>
+<li><p>Con <code>expandir = FALSE</code>, las subpreguntas y las opciones marcadas que
+Alchemer entrega fuera de <code>answer</code> no se incluyen. Un <code>answer</code> con
+varios valores queda como columna de lista, y la función falla si esa misma
+respuesta viene como texto en otra encuesta: usar <code>expandir = TRUE</code>.</p></li>
+<li><p>Con <code>expandir = TRUE</code>, cada subpregunta (matrices y grillas) queda en
+una columna <code>var&lt;id&gt;_&lt;id de la subpregunta&gt;</code>, con la etiqueta
+<code>"pregunta - subpregunta"</code>. Las opciones marcadas de una misma pregunta
+se unen con <code>sep</code>. Todas las columnas <code>var*</code> son de texto.</p></li>
 <li><p>La función asume que <code>ls_alchemer[["data"]]</code> es una lista con la
 estructura estándar de la API (cada elemento contiene sub-listas con
 elementos <code>id</code>, <code>question</code>, <code>answer</code> entre otros).</p></li>
@@ -90,6 +107,8 @@ elementos <code>id</code>, <code>question</code>, <code>answer</code> entre otro
 <span class="r-in"><span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="alch_get_survey_responses.html">alch_get_survey_responses</a></span><span class="op">(</span>survey_id <span class="op">=</span> <span class="fl">8487186</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">alch_create_df</span><span class="op">(</span><span class="va">resp</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># una columna por subpregunta y respuestas múltiples en un texto</span></span></span>
+<span class="r-in"><span><span class="fu">alch_create_df</span><span class="op">(</span><span class="va">resp</span>, expandir <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># ver label de la columna var3</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">var3</span>, <span class="st">"label"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

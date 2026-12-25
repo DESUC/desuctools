@@ -17,12 +17,16 @@ rec_labelled(.vec, ls_niveles)
 
 - ls_niveles:
 
-  `list`: lista con recodificaciones. Debe cumplir un formato
-  específico.
+  `list`: lista con recodificaciones. Cada nombre debe tener la forma
+  `"valor-Etiqueta"`, con valor entero (puede ser negativo:
+  `"-88-No sabe"`). Si un valor está en más de una categoría, se usa la
+  primera.
 
 ## Value
 
-vector labelled_haven
+vector labelled_haven. Los valores que no están en `ls_niveles` quedan
+en `NA` con un warning que los nombra. Los `NA` de `.vec` se mantienen,
+sin warning, salvo que `ls_niveles` los recodifique.
 
 ## Examples
 

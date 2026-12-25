@@ -6,7 +6,7 @@ decimales con `,`.
 ## Usage
 
 ``` r
-format_dinero(x, digits = 0)
+format_dinero(x, digits = 0, trim = FALSE)
 ```
 
 ## Arguments
@@ -19,6 +19,13 @@ format_dinero(x, digits = 0)
 
   cantidad de dígitos del número entero que se quiere obtener. Por
   defecto digits = 0.
+
+- trim:
+
+  logical. Si es `FALSE` (por defecto), los textos se rellenan con
+  espacios para que todos tengan el mismo ancho. Con `TRUE` no se
+  agregan espacios, lo que conviene para insertar los valores en un
+  párrafo.
 
 ## Value
 

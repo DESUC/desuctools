@@ -1,33 +1,40 @@
-# Tabla con intervalos de confianza
+# Tabla con intervalos de confianza (obsoleta)
 
-Devuelve tabla de frecuencias con intervalos de confianza para un nivel
-\`level\`de significancia entre las categorías de respuesta de la
-variable \`.var\`.
+Nombre anterior de
+[`svy_tabla_vars_segmentos()`](svy_tabla_vars_segmentos.md), retirado en
+2023. Se repone para que los scripts que lo usan sigan funcionando.
+Emite un warning de obsolescencia y entrega la tabla de la función
+actual, por lo que las columnas y el tratamiento de los `NA` son los de
+[`svy_tabla_vars_segmentos()`](svy_tabla_vars_segmentos.md).
 
 ## Usage
 
 ``` r
-svy_tabla_var_segmentos(.data, .var, .segmentos = NULL, ...)
+svy_tabla_var_segmentos(.df, .var, .segmentos = NULL, ...)
 ```
 
 ## Arguments
 
-- .data:
+- .df:
 
-  \`tbl_svy\` data.frame con diseño de encuesta.
+  `tbl_svy` o `survey.design2`, data.frame con diseño de encuesta.
 
 - .var:
 
-  Variable de interés respecto.
+  Variable de interés.
 
 - .segmentos:
 
-  vars(). Lista de variables por las que se quiere segmentar \`.var\`.
+  [`vars()`](https://dplyr.tidyverse.org/reference/vars.html) o
+  [`c()`](https://rdrr.io/r/base/c.html). Variables por las que se
+  quiere segmentar `.var`.
 
 - ...:
 
-  atributos que se pasan a funcion \`svy_tabla_var_segmento\`.
+  Otros argumentos de
+  [`svy_tabla_vars_segmentos()`](svy_tabla_vars_segmentos.md), como
+  `level` o `miss`.
 
 ## Value
 
-data.frame
+tibble
